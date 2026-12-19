@@ -1,0 +1,25 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Packaging & build artifacts
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Local artifacts & OS metadata
+*.sqlite
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db

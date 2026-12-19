@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="GradWitness: Single-step PyTorch parameter update witness">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#131C31"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#162033"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#334155" fill-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect x="2" y="2" width="956" height="276" rx="18" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="2"/>
+  <rect x="2" y="2" width="956" height="276" rx="18" fill="url(#dotGrid)"/>
+
+  <circle cx="140" cy="40" r="150" fill="#38BDF8" fill-opacity="0.06"/>
+  <circle cx="820" cy="230" r="160" fill="#F97316" fill-opacity="0.06"/>
+
+  <g transform="translate(48, 44)">
+    <rect x="0" y="0" width="292" height="26" rx="13" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="15" cy="13" r="4" fill="#FB923C"/>
+    <text x="27" y="17" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8">PYTORCH SINGLE-STEP OBSERVER</text>
+
+    <text x="0" y="84" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.1" fill="#F8FAFC">Grad<tspan fill="url(#accentGrad)">Witness</tspan></text>
+
+    <text x="2" y="118" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#E2E8F0">Did your parameters actually update?</text>
+    <text x="2" y="144" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#94A3B8">Witness optimizer membership, pre-step gradients, exact float64 deltas,</text>
+    <text x="2" y="164" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#94A3B8">and BatchNorm buffer updates from one real step—no extra forward pass.</text>
+
+    <g transform="translate(0, 184)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500">
+      <rect x="0" y="0" width="126" height="26" rx="6" fill="#0F172A" stroke="#334155"/>
+      <text x="63" y="17" text-anchor="middle" fill="#38BDF8">Zero Extra Deps</text>
+
+      <rect x="136" y="0" width="142" height="26" rx="6" fill="#0F172A" stroke="#334155"/>
+      <text x="207" y="17" text-anchor="middle" fill="#34D399">Tied-Weight Safe</text>
+
+      <rect x="288" y="0" width="114" height="26" rx="6" fill="#0F172A" stroke="#334155"/>
+      <text x="345" y="17" text-anchor="middle" fill="#CBD5E1">PyTorch 2.5+</text>
+
+      <rect x="412" y="0" width="76" height="26" rx="6" fill="#0F172A" stroke="#334155"/>
+      <text x="450" y="17" text-anchor="middle" fill="#94A3B8">0BSD</text>
+    </g>
+  </g>
+
+  <g transform="translate(568, 36)">
+    <rect x="0" y="0" width="352" height="208" rx="12" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.5"/>
+
+    <rect x="0" y="0" width="352" height="36" rx="12" fill="#1E293B"/>
+    <rect x="0" y="24" width="352" height="12" fill="#1E293B"/>
+    <circle cx="18" cy="18" r="4.5" fill="#EF4444"/>
+    <circle cx="33" cy="18" r="4.5" fill="#F59E0B"/>
+    <circle cx="48" cy="18" r="4.5" fill="#10B981"/>
+    <text x="68" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#CBD5E1">StepAudit · 1-Step Witness</text>
+    <rect x="278" y="9" width="60" height="18" rx="4" fill="#450A0A" stroke="#DC2626" stroke-width="0.8"/>
+    <text x="308" y="21.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#FCA5A5">FLAGGED</text>
+
+    <g transform="translate(16, 54)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#64748B" font-weight="600">
+      <text x="0" y="0">TENSOR</text>
+      <text x="124" y="0">OPT</text>
+      <text x="164" y="0">||grad||</text>
+      <text x="224" y="0">max|d|</text>
+      <text x="280" y="0">STATUS</text>
+    </g>
+    <line x1="14" y1="62" x2="338" y2="62" stroke="#1E293B" stroke-width="1"/>
+
+    <g transform="translate(16, 82)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">
+      <text x="0" y="0" fill="#E2E8F0">0.weight</text>
+      <text x="130" y="0" fill="#94A3B8">1</text>
+      <text x="164" y="0" fill="#CBD5E1">0.9218</text>
+      <text x="224" y="0" fill="#34D399">0.0502</text>
+      <rect x="274" y="-12" width="48" height="17" rx="4" fill="#064E3B"/>
+      <text x="298" y="0" text-anchor="middle" font-size="10" font-weight="700" fill="#6EE7B7">OK</text>
+    </g>
+
+    <g transform="translate(16, 110)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">
+      <text x="0" y="0" fill="#E2E8F0">1.weight</text>
+      <text x="130" y="0" fill="#94A3B8">1</text>
+      <text x="164" y="0" fill="#CBD5E1">0.3823</text>
+      <text x="224" y="0" fill="#34D399">0.0257</text>
+      <rect x="274" y="-12" width="48" height="17" rx="4" fill="#064E3B"/>
+      <text x="298" y="0" text-anchor="middle" font-size="10" font-weight="700" fill="#6EE7B7">OK</text>
+    </g>
+
+    <rect x="10" y="124" width="332" height="44" rx="7" fill="#450A0A" fill-opacity="0.55" stroke="#EF4444" stroke-width="1"/>
+    <g transform="translate(16, 142)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">
+      <text x="0" y="0" font-weight="700" fill="#FECACA">2.weight</text>
+      <text x="130" y="0" font-weight="700" fill="#F87171">0</text>
+      <text x="164" y="0" fill="#FDE68A">1.2119</text>
+      <text x="224" y="0" font-weight="700" fill="#F87171">0.0</text>
+      <rect x="274" y="-12" width="52" height="17" rx="4" fill="#7F1D1D"/>
+      <text x="300" y="0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FECACA">! FLAG</text>
+      <text x="0" y="18" font-size="10" fill="#FCA5A5">missing_optimizer, gradient_without_update</text>
+    </g>
+
+    <text x="16" y="191" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#38BDF8">BN buffers: 3/3 updated (running_mean, running_var)</text>
+  </g>
+</svg>

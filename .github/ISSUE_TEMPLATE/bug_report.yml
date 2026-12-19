@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a crash, false flag, or unexpected behavior in GradWitness
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file an issue! Please include a minimal PyTorch snippet if possible.
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, and PyTorch version/build
+      placeholder: "Ubuntu 24.04, Python 3.12.4, PyTorch 2.5.1+cu124"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproducer
+      description: Self-contained code snippet or CLI command demonstrating the issue
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed vs. Expected Output
+      description: Paste the JSON or `--pretty` table output and describe what you expected instead
+    validations:
+      required: true

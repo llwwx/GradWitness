@@ -1,0 +1,159 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="GradWitness Banner" width="100%"/>
+
+<br/>
+
+**你的模型参数真的更新了吗？**<br/>
+零额外第三方依赖的 PyTorch 单步参数更新见证与审计工具——只做无侵入观测，不做额外训练封装。
+
+<p align="center">
+  <img src="assets/badges.svg" alt="Python 3.10+, PyTorch 2.5+, 0 extra deps, TypedDict, Ruff, 0BSD License" height="22"/>
+</p>
+
+[English](README.md) · **简体中文**
+
+[为什么需要 GradWitness？](#为什么需要-gradwitness) · [快速上手](#快速上手) · [接入示例](#接入示例) · [诊断标志说明](#诊断标志说明) · [CLI 与输出格式](#cli-与输出格式) · [适用范围与边界](#适用范围与边界)
+
+</div>
+
+## 为什么需要 GradWitness？
+
+在 PyTorch 训练中，“Loss 在下降且不报错”并不代表所有模块都在正常学习：
+
+- **新模块漏进优化器**：在构造完 `optimizer = AdamW(...)` 之后才挂载新的分类头、Adapter 或投影层。反向传播时这些层拥有非零梯度，但优化器里根本没有它们，权重始终停留在随机初始化（触发 `missing_optimizer` + `gradient_without_update`）。
+- **静默跳过更新或零学习率陷阱**：Warmup 调度写错导致 `lr = 0.0`、混合精度 `GradScaler` 溢出跳过更新，或低精度下溢导致有梯度却无实际参数变化（`gradient_without_update`）。
+- **计算图意外断连**：条件分支未激活或误加 `.detach()` 导致可训练参数拿不到梯度（`missing_gradient`）。
+- **冻结层被意外篡改或参数重复注册**：冻结骨干网络被手写 Hook 原地修改（`frozen_parameter_changed`），或正则分组规则重叠导致同一参数被添加进多个 `param_groups`（`duplicate_optimizer_membership`）。
+
+**GradWitness** 作为无侵入的“单步目击者”，直接挂载在你原有的**真实单步训练**上，一次性核验优化器成员关系、step 前梯度范数、`float64` 精确参数变化量、权重共享（Tied Weights）别名合并以及 `BatchNorm` 统计缓存变化——**无需额外执行一次前向或反向传播**。
+
+<p align="center">
+  <img src="assets/terminal-demo.svg" alt="GradWitness 终端表格诊断演示" width="100%"/>
+</p>
+
+## 快速上手
+
+环境要求：**Python 3.10+** 与 **PyTorch 2.5+**（按需安装 CPU 或 GPU 版本）。除 PyTorch 外**无任何第三方依赖**，核心实现仅单文件 `gradwitness.py`。
+
+```sh
+# 可选：将 `gradwitness` 命令行工具安装到当前环境
+pip install .
+
+# 终端可视化诊断表格（--pretty / -f table）
+python gradwitness.py --demo clean --pretty --strict
+python gradwitness.py --demo missing-layer --pretty --strict
+
+# 标准 JSON 输出（默认模式，便于 CI 脚本与自动化校验）
+python gradwitness.py --demo missing-layer --strict
+
+# 直接渲染或校验已保存的 JSON 审计报告（无需加载 PyTorch）
+python gradwitness.py --inspect examples/missing-layer.json --pretty --only-flagged
+
+# 运行完整单元测试
+python -m unittest discover -s tests -v
+```
+
+在 `missing-layer` 演示中，输出层（`2.weight` 与 `2.bias`）被故意漏出 `SGD` 优化器。GradWitness 会精准标出这两个张量的异常标志，并在 `--strict` 模式下以退出码 `1` 返回。
+
+## 接入示例
+
+<p align="center">
+  <img src="assets/lifecycle.svg" alt="GradWitness 单步观测生命周期" width="100%"/>
+</p>
+
+### 1. 极简上下文管理器（`track_step`）
+
+在 `forward()` **之前**构造 `StepAudit`（以便观测前向传播期间 `BatchNorm` 滑动统计量的更新），再用 `with audit.track_step():` 包裹 `optimizer.step()` 即可：
+
+```python
+from gradwitness import StepAudit
+
+optimizer.zero_grad()
+audit = StepAudit(model, optimizer)        # 1. 在 forward() 前构造，以捕获 BN 统计量变化
+
+loss = loss_fn(model(x), y)
+loss.backward()
+
+with audit.track_step():                   # 2. 自动在 step 前后完成快照与对比
+    optimizer.step()
+
+print(audit.format_report(color=True))     # 打印诊断表，或读取 `audit.last_report` 字典
+```
+
+### 2. 混合精度（AMP）与梯度裁剪
+
+若使用 `GradScaler` 或梯度裁剪，请在 `scaler.unscale_(optimizer)` 和 `clip_grad_norm_()` **之后**调用 `audit.before_step()`，从而观测真正送入优化器的梯度：
+
+```python
+from gradwitness import StepAudit
+
+optimizer.zero_grad(set_to_none=True)
+audit = StepAudit(model, optimizer)
+
+with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+    loss = loss_fn(model(x), y)
+
+scaler.scale(loss).backward()
+scaler.unscale_(optimizer)
+torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+
+audit.before_step()                        # 捕获反缩放及裁剪后的真实梯度
+scaler.step(optimizer)
+scaler.update()
+report = audit.after_step()                # 在下一次 zero_grad() 前读取结果
+```
+
+### 3. 梯度累积（Gradient Accumulation）
+
+将 `StepAudit(model, optimizer)` 放在最后一个微批次（micro-batch）的 `forward()` 之前（若希望统计整个累积窗口内的 `BatchNorm` 变化，也可放在累积窗口起点），随后仅在真正执行 `optimizer.step()` 的那一步前后调用 `before_step()` 与 `after_step()`。
+
+### 4. 单元测试与 CI 冒烟门禁
+
+重构模型结构、冻结策略或参数分组（如区分 weight decay / LoRA 参数组）后，只需几行代码即可加入自动化回归测试：
+
+```python
+def test_first_step_updates_cleanly(model, optimizer, batch):
+    optimizer.zero_grad()
+    audit = StepAudit(model, optimizer)
+    loss_fn(model(batch.x), batch.y).backward()
+    with audit.track_step():
+        optimizer.step()
+    report = audit.last_report
+    assert report["flag_counts"] == {}, audit.format_report(only_flagged=True)
+    assert report["foreign_optimizer_entries"] == 0
+```
+
+## 诊断标志说明
+
+GradWitness 按参数对象身份 `id(p)` 自动合并权重共享（Tied Weights）的别名路径（如 `["encoder.embed.weight", "decoder.lm_head.weight"]`），并对每个唯一参数检测以下 7 类异常标志：
+
+| 诊断标志 / 字段 | 触发条件 | 常见真实原因 |
+| :--- | :--- | :--- |
+| `missing_optimizer` | `requires_grad=True` 且不在任何优化器参数组中 | 在构造 `optimizer` 后才新增子模块，或构建 `param_groups` 时意外漏筛。 |
+| `duplicate_optimizer_membership` | `optimizer_memberships > 1` | 参数分组过滤规则重叠，导致同一张量被重复放进多个参数组。 |
+| `missing_gradient` | `requires_grad=True` 且 `p.grad is None` | 条件分支未走到该层、误调 `.detach()`，或模块输出未接入最终 `loss`。 |
+| `nonfinite` | 梯度或更新前后参数中出现 `NaN` / `Inf` | 梯度爆炸、除零、数值不稳定算子，或在 `scaler.unscale_()` 之前过早采样。 |
+| `gradient_without_update` | `requires_grad=True`、梯度非零，但更新前后张量完全相等 | 参数漏进优化器、学习率为 `0`、AMP 溢出跳过当前步，或低精度数值下溢。 |
+| `frozen_parameter_changed` | `requires_grad=False` 但张量数值发生了变化 | 自定义原地操作、手写权重衰减或 EMA 逻辑误改了冻结层参数。 |
+| `unmanaged_parameter_changed` | 不在当前优化器中，但张量数值发生了变化 | 被第二个优化器更新，或在 `torch.no_grad()` 中被外部脚本手动修改。 |
+| `foreign_optimizer_entries` | 顶层整数字段（`> 0` 时 `--strict` 返回退出码 `1`） | 优化器中残留了不属于当前 `model` 的孤立张量（例如替换子模块后未重建优化器）。 |
+
+> **关于 BatchNorm 统计缓存**：即使冻结了模型参数，`running_mean`、`running_var` 和 `num_batches_tracked` 在训练态 `forward()` 中发生更新也属于正常机制。因此 GradWitness 会在 `batchnorm_buffers` 中如实报告其变化幅度，供人工核对，而不会将其视作错误标志。
+
+## CLI 与输出格式
+
+- **JSON 模式（默认 `--format json`）**：输出严格符合标准的 JSON（`allow_nan=False`，`schema_version: 1`），完整样例见 [`examples/clean.json`](examples/clean.json) 与 [`examples/missing-layer.json`](examples/missing-layer.json)。
+- **表格模式（`--pretty` / `-f table`）**：输出对齐的终端诊断表（自动遵循 `NO_COLOR` 环境变量，并在非 UTF-8 编码管道下自动降级为纯 ASCII 边框）；大模型调试时可配合 `--only-flagged` 仅展示异常参数行。
+- **严格退出码（`--strict`）**：一旦出现任何参数标志或 `foreign_optimizer_entries > 0`，进程即返回退出码 `1`。
+
+## 适用范围与边界
+
+- **单优化器、单步、常规 Eager 模型**：面向常规 PyTorch Eager 模式模型。观测期间参数对象身份、形状与 `dtype` 需保持不变；支持稠密梯度与稀疏梯度（`sparse_coo` 会先合并重复索引再计算范数）。
+- **调试期 CPU 快照开销**：GradWitness 会将 step 前参数克隆至 CPU（`detach().cpu().clone()`）并以 `float64` / `complex128` 计算最大绝对差值，额外内存约为 1 倍模型参数量，适合用于首步自检、冒烟测试或定位疑难 Bug，不建议在生产训练的每一步常驻开启。
+- **客观观测而非绝对 Bug 判决**：出现标志代表观测到了特定张量状态，未必一定是代码缺陷——例如条件路由（MoE）、刻意设置的 `lr = 0` 预热冻结、AMP 正常溢出跳过、极小学习率下的舍入，都可能触发相应标志，需结合训练意图判读。
+- **明确不覆盖的场景**：不对 `DDP`/`FSDP`、分片/Meta/量化张量、`torch.compile` 编译优化器或梯度检查点内部状态做认证，也不对模型收敛质量做任何自动修复或保证。
+
+## 开源许可
+
+本项目采用 [Zero-Clause BSD (`0BSD`)](LICENSE) 许可证发布——等同于公有领域的极简宽松授权，可自由使用、修改与分发，甚至无需保留署名。

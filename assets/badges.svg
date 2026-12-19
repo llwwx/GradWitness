@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 658 22" width="658" height="22" role="img" aria-label="Python 3.10+, PyTorch 2.5+, 0 extra deps, Typed, Ruff, 0BSD License">
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Verdana, sans-serif" font-size="11" text-rendering="geometricPrecision">
+    <!-- Badge 1: python | 3.10+ (width 94) -->
+    <g transform="translate(0, 1)">
+      <rect x="0" y="0" width="50" height="20" rx="3" fill="#334155"/>
+      <rect x="47" y="0" width="47" height="20" rx="3" fill="#3776AB"/>
+      <rect x="47" y="0" width="4" height="20" fill="#3776AB"/>
+      <text x="25" y="14" text-anchor="middle" fill="#F8FAFC">python</text>
+      <text x="71" y="14" text-anchor="middle" font-weight="600" fill="#FFFFFF">3.10+</text>
+    </g>
+
+    <!-- Badge 2: PyTorch | 2.5+ (x=102, width 94) -->
+    <g transform="translate(102, 1)">
+      <rect x="0" y="0" width="54" height="20" rx="3" fill="#334155"/>
+      <rect x="51" y="0" width="43" height="20" rx="3" fill="#EE4C2C"/>
+      <rect x="51" y="0" width="4" height="20" fill="#EE4C2C"/>
+      <text x="27" y="14" text-anchor="middle" fill="#F8FAFC">PyTorch</text>
+      <text x="73" y="14" text-anchor="middle" font-weight="600" fill="#FFFFFF">2.5+</text>
+    </g>
+
+    <!-- Badge 3: extra deps | 0 (x=204, width 92) -->
+    <g transform="translate(204, 1)">
+      <rect x="0" y="0" width="68" height="20" rx="3" fill="#334155"/>
+      <rect x="65" y="0" width="27" height="20" rx="3" fill="#059669"/>
+      <rect x="65" y="0" width="4" height="20" fill="#059669"/>
+      <text x="34" y="14" text-anchor="middle" fill="#F8FAFC">extra deps</text>
+      <text x="79" y="14" text-anchor="middle" font-weight="600" fill="#FFFFFF">0</text>
+    </g>
+
+    <!-- Badge 4: typing | TypedDict (x=304, width 118) -->
+    <g transform="translate(304, 1)">
+      <rect x="0" y="0" width="48" height="20" rx="3" fill="#334155"/>
+      <rect x="45" y="0" width="73" height="20" rx="3" fill="#0284C7"/>
+      <rect x="45" y="0" width="4" height="20" fill="#0284C7"/>
+      <text x="24" y="14" text-anchor="middle" fill="#F8FAFC">typing</text>
+      <text x="82" y="14" text-anchor="middle" font-weight="600" fill="#FFFFFF">TypedDict</text>
+    </g>
+
+    <!-- Badge 5: code style | ruff (x=430, width 108) -->
+    <g transform="translate(430, 1)">
+      <rect x="0" y="0" width="68" height="20" rx="3" fill="#334155"/>
+      <rect x="65" y="0" width="43" height="20" rx="3" fill="#261230"/>
+      <rect x="65" y="0" width="4" height="20" fill="#261230"/>
+      <text x="34" y="14" text-anchor="middle" fill="#F8FAFC">code style</text>
+      <text x="87" y="14" text-anchor="middle" font-weight="700" fill="#D7FF64">ruff</text>
+    </g>
+
+    <!-- Badge 6: license | 0BSD (x=546, width 98) -->
+    <g transform="translate(546, 1)">
+      <rect x="0" y="0" width="52" height="20" rx="3" fill="#334155"/>
+      <rect x="49" y="0" width="49" height="20" rx="3" fill="#475569"/>
+      <rect x="49" y="0" width="4" height="20" fill="#475569"/>
+      <text x="26" y="14" text-anchor="middle" fill="#F8FAFC">license</text>
+      <text x="74" y="14" text-anchor="middle" font-weight="600" fill="#FFFFFF">0BSD</text>
+    </g>
+  </g>
+</svg>

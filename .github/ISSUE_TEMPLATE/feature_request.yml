@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a diagnostic check or ergonomic improvement within GradWitness's single-step scope
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Training Failure Mode / Problem
+      description: What silent PyTorch training bug or workflow friction would this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Behavior
+      description: How should StepAudit or the CLI expose this without adding third-party dependencies or extra forward passes?
+    validations:
+      required: true

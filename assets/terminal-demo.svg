@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 368" width="960" height="368" role="img" aria-label="GradWitness CLI pretty table output example">
+  <rect x="2" y="2" width="956" height="364" rx="14" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+
+  <path d="M 2 16 Q 2 2 16 2 L 944 2 Q 958 2 958 16 L 958 38 L 2 38 Z" fill="#161B22"/>
+  <line x1="2" y1="38" x2="958" y2="38" stroke="#30363D" stroke-width="1"/>
+  <circle cx="22" cy="20" r="6" fill="#FF5F56"/>
+  <circle cx="42" cy="20" r="6" fill="#FFBD2E"/>
+  <circle cx="62" cy="20" r="6" fill="#27C93F"/>
+  <text x="480" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8B949E">gradwitness — demo: missing-layer (--pretty --strict)</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">
+    <text x="24" y="66"><tspan fill="#3FB950" font-weight="700">$ </tspan><tspan fill="#E6EDF3">gradwitness --demo missing-layer --pretty --strict</tspan></text>
+
+    <text x="24" y="96"><tspan fill="#E6EDF3" font-weight="700">GradWitness Audit </tspan><tspan fill="#8B949E">[</tspan><tspan fill="#F85149" font-weight="700">FLAGGED</tspan><tspan fill="#8B949E">] — </tspan><tspan fill="#C9D1D9">4 flag(s) across 2/5 parameter(s).</tspan></text>
+
+    <text x="24" y="116"><tspan fill="#8B949E">Parameters: </tspan><tspan fill="#E6EDF3">5 unique</tspan><tspan fill="#484F58">  |  </tspan><tspan fill="#8B949E">Foreign opt entries: </tspan><tspan fill="#E6EDF3">0</tspan><tspan fill="#484F58">  |  </tspan><tspan fill="#8B949E">BN buffers: </tspan><tspan fill="#E6EDF3">3/3 changed</tspan></text>
+
+    <text x="24" y="136"><tspan fill="#D29922" font-weight="600">Active flags: </tspan><tspan fill="#E6EDF3">gradient_without_update=2, missing_optimizer=2</tspan></text>
+  </g>
+
+  <g stroke="#30363D" stroke-width="1.2" fill="none">
+    <rect x="24" y="152" width="912" height="156" rx="4"/>
+    <line x1="24" y1="180" x2="936" y2="180"/>
+    <line x1="122" y1="152" x2="122" y2="308"/>
+    <line x1="182" y1="152" x2="182" y2="308"/>
+    <line x1="228" y1="152" x2="228" y2="308"/>
+    <line x1="308" y1="152" x2="308" y2="308"/>
+    <line x1="410" y1="152" x2="410" y2="308"/>
+    <line x1="488" y1="152" x2="488" y2="308"/>
+    <line x1="598" y1="152" x2="598" y2="308"/>
+  </g>
+
+  <rect x="25" y="256" width="910" height="51" fill="#F85149" fill-opacity="0.08"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#E6EDF3">
+    <text x="34" y="170">Parameter</text>
+    <text x="132" y="170">Train</text>
+    <text x="218" y="170" text-anchor="end">Opt</text>
+    <text x="238" y="170">Grad</text>
+    <text x="400" y="170" text-anchor="end">||grad||_2</text>
+    <text x="420" y="170">Updated</text>
+    <text x="588" y="170" text-anchor="end">max |delta|</text>
+    <text x="608" y="170">Status / Flags</text>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">
+    <g transform="translate(0, 200)" fill="#C9D1D9">
+      <text x="34" y="0">0.weight</text>
+      <text x="132" y="0">yes</text>
+      <text x="218" y="0" text-anchor="end">1</text>
+      <text x="238" y="0">nonzero</text>
+      <text x="400" y="0" text-anchor="end">0.9218</text>
+      <text x="420" y="0">yes</text>
+      <text x="588" y="0" text-anchor="end">0.0502</text>
+      <text x="608" y="0" fill="#3FB950" font-weight="600">OK</text>
+    </g>
+    <g transform="translate(0, 224)" fill="#C9D1D9">
+      <text x="34" y="0">1.weight</text>
+      <text x="132" y="0">yes</text>
+      <text x="218" y="0" text-anchor="end">1</text>
+      <text x="238" y="0">nonzero</text>
+      <text x="400" y="0" text-anchor="end">0.3823</text>
+      <text x="420" y="0">yes</text>
+      <text x="588" y="0" text-anchor="end">0.0257</text>
+      <text x="608" y="0" fill="#3FB950" font-weight="600">OK</text>
+    </g>
+    <g transform="translate(0, 248)" fill="#C9D1D9">
+      <text x="34" y="0">1.bias</text>
+      <text x="132" y="0">yes</text>
+      <text x="218" y="0" text-anchor="end">1</text>
+      <text x="238" y="0">nonzero</text>
+      <text x="400" y="0" text-anchor="end">0.4621</text>
+      <text x="420" y="0">yes</text>
+      <text x="588" y="0" text-anchor="end">0.0295</text>
+      <text x="608" y="0" fill="#3FB950" font-weight="600">OK</text>
+    </g>
+    <g transform="translate(0, 273)" fill="#E6EDF3">
+      <text x="34" y="0" font-weight="700">2.weight</text>
+      <text x="132" y="0">yes</text>
+      <text x="218" y="0" text-anchor="end" fill="#F85149" font-weight="700">0</text>
+      <text x="238" y="0">nonzero</text>
+      <text x="400" y="0" text-anchor="end">1.2119</text>
+      <text x="420" y="0" fill="#F85149">no</text>
+      <text x="588" y="0" text-anchor="end" fill="#F85149">0.0</text>
+      <text x="608" y="0" fill="#FF7B72" font-weight="600">missing_optimizer, gradient_without_update</text>
+    </g>
+    <g transform="translate(0, 297)" fill="#E6EDF3">
+      <text x="34" y="0" font-weight="700">2.bias</text>
+      <text x="132" y="0">yes</text>
+      <text x="218" y="0" text-anchor="end" fill="#F85149" font-weight="700">0</text>
+      <text x="238" y="0">nonzero</text>
+      <text x="400" y="0" text-anchor="end">0.7418</text>
+      <text x="420" y="0" fill="#F85149">no</text>
+      <text x="588" y="0" text-anchor="end" fill="#F85149">0.0</text>
+      <text x="608" y="0" fill="#FF7B72" font-weight="600">missing_optimizer, gradient_without_update</text>
+    </g>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">
+    <text x="24" y="335"><tspan fill="#8B949E">BatchNorm buffers: </tspan><tspan fill="#58A6FF">1.running_mean</tspan><tspan fill="#C9D1D9"> (delta=0.0206), </tspan><tspan fill="#58A6FF">1.running_var</tspan><tspan fill="#C9D1D9"> (delta=0.0861), </tspan><tspan fill="#58A6FF">1.num_batches_tracked</tspan><tspan fill="#C9D1D9"> (delta=1.0000)</tspan></text>
+
+    <rect x="852" y="320" width="84" height="22" rx="5" fill="#490202" stroke="#F85149" stroke-width="0.9"/>
+    <text x="894" y="335" text-anchor="middle" font-size="11" font-weight="700" fill="#FFA198">exit code 1</text>
+  </g>
+</svg>

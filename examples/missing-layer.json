@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "unique_parameters": 5,
+  "foreign_optimizer_entries": 0,
+  "flag_counts": {
+    "gradient_without_update": 2,
+    "missing_optimizer": 2
+  },
+  "parameters": [
+    {
+      "names": [
+        "0.weight"
+      ],
+      "trainable": true,
+      "optimizer_memberships": 1,
+      "gradient": "nonzero",
+      "gradient_norm": 0.9218083923655187,
+      "finite": true,
+      "changed": true,
+      "max_abs_delta": 0.050197940319776535,
+      "flags": []
+    },
+    {
+      "names": [
+        "1.weight"
+      ],
+      "trainable": true,
+      "optimizer_memberships": 1,
+      "gradient": "nonzero",
+      "gradient_norm": 0.3822980301783036,
+      "finite": true,
+      "changed": true,
+      "max_abs_delta": 0.025686264038085938,
+      "flags": []
+    },
+    {
+      "names": [
+        "1.bias"
+      ],
+      "trainable": true,
+      "optimizer_memberships": 1,
+      "gradient": "nonzero",
+      "gradient_norm": 0.4621416785259006,
+      "finite": true,
+      "changed": true,
+      "max_abs_delta": 0.029486602172255516,
+      "flags": []
+    },
+    {
+      "names": [
+        "2.weight"
+      ],
+      "trainable": true,
+      "optimizer_memberships": 0,
+      "gradient": "nonzero",
+      "gradient_norm": 1.211866291471827,
+      "finite": true,
+      "changed": false,
+      "max_abs_delta": 0.0,
+      "flags": [
+        "missing_optimizer",
+        "gradient_without_update"
+      ]
+    },
+    {
+      "names": [
+        "2.bias"
+      ],
+      "trainable": true,
+      "optimizer_memberships": 0,
+      "gradient": "nonzero",
+      "gradient_norm": 0.7418065071105957,
+      "finite": true,
+      "changed": false,
+      "max_abs_delta": 0.0,
+      "flags": [
+        "missing_optimizer",
+        "gradient_without_update"
+      ]
+    }
+  ],
+  "batchnorm_buffers": [
+    {
+      "name": "1.running_mean",
+      "finite": true,
+      "changed": true,
+      "max_abs_delta": 0.02062416635453701
+    },
+    {
+      "name": "1.running_var",
+      "finite": true,
+      "changed": true,
+      "max_abs_delta": 0.08612746000289917
+    },
+    {
+      "name": "1.num_batches_tracked",
+      "finite": true,
+      "changed": true,
+      "max_abs_delta": 1.0
+    }
+  ]
+}
