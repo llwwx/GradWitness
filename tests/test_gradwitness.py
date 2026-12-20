@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import io
 import json
-from pathlib import Path
 import subprocess
 import sys
 import unittest
+from pathlib import Path
+from unittest.mock import Mock
 
 from gradwitness import StepAudit, __version__, _safe_write, demo, format_report, main
 
@@ -178,7 +179,7 @@ class TrainingTest(unittest.TestCase):
         m.frozen = torch.nn.Parameter(torch.tensor(2.0), requires_grad=False)
         foreign_param = torch.nn.Parameter(torch.tensor(3.0))
         opt = torch.optim.SGD(
-            [{"params": [m.active]}, {"params": [m.active, foreign_param]}],
+            [{"params": [m.active]}, {"params": [foreign_param]}],
             lr=0.1,
         )
         audit = StepAudit(m, opt)
@@ -190,10 +191,28 @@ class TrainingTest(unittest.TestCase):
         r = audit.last_report
         assert r is not None
         self.assertEqual(r["foreign_optimizer_entries"], 1)
-        self.assertIn("duplicate_optimizer_membership", r["flag_counts"])
+        self.assertNotIn("duplicate_optimizer_membership", r["flag_counts"])
         self.assertIn("frozen_parameter_changed", r["flag_counts"])
         self.assertIn("unmanaged_parameter_changed", r["flag_counts"])
         self.assertIn("[FLAGGED]", audit.format_report())
+
+    def test_duplicate_optimizer_membership(self) -> None:
+        # PyTorch rejects duplicate parameters across real SGD groups. Supply an
+        # observed malformed group list without constructing or stepping invalid SGD.
+        m = torch.nn.Module()
+        m.active = torch.nn.Parameter(torch.tensor(1.0))
+        optimizer = Mock(spec=torch.optim.Optimizer)
+        optimizer.param_groups = [{"params": [m.active]}, {"params": [m.active]}]
+        audit = StepAudit(m, optimizer)
+        (m.active * 2).backward()
+        with audit.track_step(), torch.no_grad():
+            m.active.add_(-0.2)
+        r = audit.last_report
+        assert r is not None
+        self.assertEqual(r["flag_counts"], {"duplicate_optimizer_membership": 1})
+        self.assertEqual(r["parameters"][0]["optimizer_memberships"], 2)
+        self.assertTrue(r["parameters"][0]["changed"])
+        optimizer.step.assert_not_called()
 
     def test_nonfinite_json(self) -> None:
         m = torch.nn.Linear(1, 1, bias=False)

@@ -3,6 +3,12 @@
 All notable changes to **GradWitness** are documented in this file.
 Format follows standard Keep a Changelog conventions.
 
+## [0.1.1] - 2026-12-20
+
+### Fixed
+- Separate valid optimizer-step test from malformed optimizer membership observation.
+- Fix Ruff imports; use CPU-only PyTorch for the CI matrix.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
