@@ -1,21 +1,49 @@
+# GradWitness
+
 <div align="center">
-
-<img src="assets/banner.svg" alt="GradWitness Banner" width="100%"/>
-
-<br/>
-
-**你的模型参数真的更新了吗？**<br/>
-零额外第三方依赖的 PyTorch 单步参数更新见证与审计工具——只做无侵入观测，不做额外训练封装。
-
-<p align="center">
-  <img src="assets/badges.svg" alt="Python 3.10+, PyTorch 2.5+, 0 extra deps, TypedDict, Ruff, 0BSD License" height="22"/>
-</p>
-
-[English](README.md) · **简体中文**
-
-[为什么需要 GradWitness？](#为什么需要-gradwitness) · [快速上手](#快速上手) · [接入示例](#接入示例) · [诊断标志说明](#诊断标志说明) · [CLI 与输出格式](#cli-与输出格式) · [适用范围与边界](#适用范围与边界)
-
+  <img src="assets/banner.svg" alt="GradWitness — 真实优化步参数更新验证器" width="100%">
 </div>
+
+[![CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) [![Package smoke](https://github.com/llwwx/GradWitness/actions/workflows/package-smoke.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/package-smoke.yml) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml) [![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-EE4C2C.svg)](pyproject.toml) [![0BSD](https://img.shields.io/badge/license-0BSD-blue.svg)](LICENSE)
+
+**梯度存在，不代表权重真的更新了。GradWitness 记录一次真实 PyTorch 优化步的参数变化。**
+
+[English](README.md) · **简体中文** · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [问题反馈](https://github.com/llwwx/GradWitness/issues)
+
+同时检查优化器成员、梯度状态、实际参数变化、冻结参数意外修改、共享参数别名和 BatchNorm 缓冲区。不包装整个训练框架，不额外执行 forward/backward。
+
+<img src="assets/terminal-demo.svg" alt="真实终端报告：被遗漏的输出层参数拥有梯度但未更新" width="100%">
+
+## 快速上手
+
+先用内置报告体验，无需安装 PyTorch，只需 Python 3.10+：
+
+```bash
+git clone https://github.com/llwwx/GradWitness.git
+cd GradWitness
+python gradwitness.py --inspect examples/missing-layer.json --pretty --only-flagged --strict --color never
+```
+
+真实输出摘要：
+
+```text
+GradWitness Audit [FLAGGED] — 4 flag(s) across 2/5 parameter(s).
+Active flags: gradient_without_update=2, missing_optimizer=2
+```
+
+`2.weight` 和 `2.bias` 有非零梯度却不属于优化器，也没有更新。严格模式预期退出码 `1`，说明诊断门禁成功拦截故障。
+
+## 运行真实优化步
+
+安装适合自己设备的 PyTorch 2.5 及以上版本（CPU 或 CUDA/ROCm），然后在仓库目录安装本项目，无额外运行时第三方依赖：
+
+```bash
+python -m pip install .
+gradwitness --demo clean --pretty --strict
+gradwitness --demo missing-layer --pretty --strict
+```
+
+第一个演示退出 `0`；第二个有意遗漏输出层，退出 `1`。默认输出 JSON；`--only-flagged` 适合快速排查模型中的异常参数。
 
 ## 为什么需要 GradWitness？
 
@@ -26,35 +54,8 @@
 - **计算图意外断连**：条件分支未激活或误加 `.detach()` 导致可训练参数拿不到梯度（`missing_gradient`）。
 - **冻结层被意外篡改或参数重复注册**：冻结骨干网络被手写 Hook 原地修改（`frozen_parameter_changed`），或正则分组规则重叠导致同一参数被添加进多个 `param_groups`（`duplicate_optimizer_membership`）。
 
-**GradWitness** 作为无侵入的“单步目击者”，直接挂载在你原有的**真实单步训练**上，一次性核验优化器成员关系、step 前梯度范数、`float64` 精确参数变化量、权重共享（Tied Weights）别名合并以及 `BatchNorm` 统计缓存变化——**无需额外执行一次前向或反向传播**。
+**GradWitness** 作为无侵入的“单步目击者”，直接挂载在你原有的**真实单步训练**上，一次性核验优化器成员关系、step 前梯度范数、参数是否实际变化及提升精度后的变化量、权重共享（Tied Weights）别名合并以及 `BatchNorm` 统计缓存变化——**无需额外执行一次前向或反向传播**。
 
-<p align="center">
-  <img src="assets/terminal-demo.svg" alt="GradWitness 终端表格诊断演示" width="100%"/>
-</p>
-
-## 快速上手
-
-环境要求：**Python 3.10+** 与 **PyTorch 2.5+**（按需安装 CPU 或 GPU 版本）。除 PyTorch 外**无任何第三方依赖**，核心实现仅单文件 `gradwitness.py`。
-
-```sh
-# 可选：将 `gradwitness` 命令行工具安装到当前环境
-pip install .
-
-# 终端可视化诊断表格（--pretty / -f table）
-python gradwitness.py --demo clean --pretty --strict
-python gradwitness.py --demo missing-layer --pretty --strict
-
-# 标准 JSON 输出（默认模式，便于 CI 脚本与自动化校验）
-python gradwitness.py --demo missing-layer --strict
-
-# 直接渲染或校验已保存的 JSON 审计报告（无需加载 PyTorch）
-python gradwitness.py --inspect examples/missing-layer.json --pretty --only-flagged
-
-# 运行完整单元测试
-python -m unittest discover -s tests -v
-```
-
-在 `missing-layer` 演示中，输出层（`2.weight` 与 `2.bias`）被故意漏出 `SGD` 优化器。GradWitness 会精准标出这两个张量的异常标志，并在 `--strict` 模式下以退出码 `1` 返回。
 
 ## 接入示例
 
@@ -155,6 +156,16 @@ GradWitness 按参数对象身份 `id(p)` 自动合并权重共享（Tied Weight
 - **调试期 CPU 快照开销**：GradWitness 会将 step 前参数克隆至 CPU（`detach().cpu().clone()`）并以 `float64` / `complex128` 计算最大绝对差值，额外内存约为 1 倍模型参数量，适合用于首步自检、冒烟测试或定位疑难 Bug，不建议在生产训练的每一步常驻开启。
 - **客观观测而非绝对 Bug 判决**：出现标志代表观测到了特定张量状态，未必一定是代码缺陷——例如条件路由（MoE）、刻意设置的 `lr = 0` 预热冻结、AMP 正常溢出跳过、极小学习率下的舍入，都可能触发相应标志，需结合训练意图判读。
 - **明确不覆盖的场景**：不对 `DDP`/`FSDP`、分片/Meta/量化张量、`torch.compile` 编译优化器或梯度检查点内部状态做认证，也不对模型收敛质量做任何自动修复或保证。
+
+## 参与开发
+
+```bash
+python -m pip install ".[dev]"
+python -m unittest discover -s tests -v
+ruff check gradwitness.py tests/test_gradwitness.py
+```
+
+请在 [Issues](https://github.com/llwwx/GradWitness/issues) 提供最小 PyTorch 模型、优化器构造方式、版本和无敏感数据的报告。详见[贡献指南](CONTRIBUTING.md)。
 
 ## 开源许可
 
