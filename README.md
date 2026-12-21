@@ -1,3 +1,5 @@
+[![CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml)
+
 <div align="center">
 
 <img src="assets/banner.svg" alt="GradWitness Banner" width="100%"/>
