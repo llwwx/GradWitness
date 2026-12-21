@@ -93,10 +93,11 @@ def _measure(before: torch.Tensor, after: torch.Tensor) -> dict[str, Any]:
     up_after = after_cpu.to(torch.complex128 if after_cpu.is_complex() else torch.float64)
     up_before = before.to(torch.complex128 if before.is_complex() else torch.float64)
     delta = (up_after - up_before).abs()
+    maximum = float(delta.max()) if delta.numel() else 0.0
     return {
         "finite": True,
         "changed": not torch.equal(before, after_cpu),
-        "max_abs_delta": float(delta.max()) if delta.numel() else 0.0,
+        "max_abs_delta": maximum if math.isfinite(maximum) else None,
     }
 
 
@@ -112,12 +113,16 @@ def _grad(p: torch.Tensor) -> tuple[GradState, float | None]:
         g = g.coalesce().values() if g.layout == torch.sparse_coo else g.values()
     if not bool(torch.isfinite(g).all()):
         return "nonfinite", None
-    norm = float(
-        torch.linalg.vector_norm(
-            g.to(torch.complex128 if g.is_complex() else torch.float64)
-        )
-    )
-    return ("zero" if norm == 0 else "nonzero"), (norm if math.isfinite(norm) else None)
+    up = g.to(torch.complex128 if g.is_complex() else torch.float64)
+    norm = float(torch.linalg.vector_norm(up))
+    nonzero = norm != 0 or bool(torch.any(g != 0))
+    if nonzero and (norm == 0 or not math.isfinite(norm)):
+        # Avoid squaring tiny/huge values during Euclidean norm calculation.
+        magnitude = up.abs()
+        scale = float(magnitude.max())
+        if scale and math.isfinite(scale):
+            norm = float(torch.linalg.vector_norm(magnitude / scale)) * scale
+    return ("nonzero" if nonzero else "zero"), (norm if math.isfinite(norm) else None)
 
 
 class StepAudit:
@@ -441,6 +446,69 @@ def _use_color(mode: str) -> bool:
     return hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
 
 
+def _validate_report(report: Any) -> None:
+    """Reject malformed reports instead of claiming a strict check passed."""
+    if (
+        not isinstance(report, dict)
+        or type(report.get("schema_version")) is not int
+        or report["schema_version"] != 1
+    ):
+        raise ValueError("expected GradWitness schema_version 1 report")
+    params, buffers = report.get("parameters"), report.get("batchnorm_buffers")
+    unique, foreign = report.get("unique_parameters"), report.get("foreign_optimizer_entries")
+    if (
+        not isinstance(params, list)
+        or not isinstance(buffers, list)
+        or type(unique) is not int
+        or unique != len(params)
+        or type(foreign) is not int
+        or foreign < 0
+    ):
+        raise ValueError("invalid report parameter/buffer counts")
+    counts: Counter[str] = Counter()
+    for row in params:
+        if not isinstance(row, dict):
+            raise ValueError("parameter row must be an object")
+        flags, names = row.get("flags"), row.get("names")
+        if (
+            not isinstance(flags, list)
+            or not all(isinstance(flag, str) for flag in flags)
+            or len(set(flags)) != len(flags)
+            or not isinstance(names, list)
+            or not names
+            or not all(isinstance(name, str) for name in names)
+            or row.get("gradient") not in ("missing", "nonfinite", "zero", "nonzero")
+            or type(row.get("optimizer_memberships")) is not int
+            or row["optimizer_memberships"] < 0
+            or type(row.get("trainable")) is not bool
+        ):
+            raise ValueError("invalid parameter row")
+        counts.update(flags)
+    flag_counts = report.get("flag_counts")
+    if (
+        not isinstance(flag_counts, dict)
+        or not all(type(count) is int and count > 0 for count in flag_counts.values())
+        or flag_counts != dict(counts)
+    ):
+        raise ValueError("flag_counts does not agree with parameter flags")
+    for row in [*params, *buffers]:
+        if (
+            not isinstance(row, dict)
+            or type(row.get("finite")) is not bool
+            or (row.get("changed") is not None and type(row["changed"]) is not bool)
+        ):
+            raise ValueError("invalid tensor row")
+        for field in ("max_abs_delta", "gradient_norm"):
+            value = row.get(field)
+            if value is not None and (
+                type(value) not in (float, int) or not math.isfinite(value) or value < 0
+            ):
+                raise ValueError(f"invalid {field}")
+    if not all(isinstance(row.get("name"), str) for row in buffers):
+        raise ValueError("invalid BatchNorm buffer name")
+    json.dumps(report, allow_nan=False)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="gradwitness", description=__doc__)
     src = p.add_mutually_exclusive_group(required=True)
@@ -500,7 +568,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 with open(args.inspect, encoding="utf-8") as fh:
                     report = json.load(fh)
-        except (OSError, json.JSONDecodeError) as exc:
+            _validate_report(report)
+        except (OSError, ValueError, TypeError, OverflowError) as exc:
             p.error(f"failed to read report {args.inspect!r}: {exc}")
     else:
         try:

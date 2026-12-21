@@ -155,6 +155,8 @@ usage: gradwitness [-h] (--demo {clean,missing-layer} | --inspect JSON_FILE)
 - **Table output (`--pretty` / `-f table`)**: Renders an aligned Unicode box-drawing summary (automatically falling back to ASCII borders on non-UTF-8 pipes and honoring `NO_COLOR`). Combine with `--only-flagged` on hundred-layer models to isolate problem tensors immediately.
 - **Exit codes**: Returns `0` normally; with `--strict`, returns `1` whenever `flag_counts` is non-empty or `foreign_optimizer_entries > 0`.
 
+The `--inspect` command validates report structure, schema and flag summaries before reporting success; malformed input exits with code `2`. Very small or large finite gradients use a scaled norm calculation when direct reduction underflows or overflows. For a finite tensor pair whose delta magnitude exceeds the float64 range, `max_abs_delta` is `null`, while `finite` and `changed` remain factual.
+
 ## Scope and Limits
 
 - **Single step, single optimizer, eager dense models**: Designed for conventional eager PyTorch models (`torch.nn.Module` + `torch.optim.Optimizer`). Parameter object identity, shape, and `dtype` must remain stable across the observed step; gradients may be strided or sparse (`sparse_coo` entries are coalesced before computing `‖∇‖₂`).

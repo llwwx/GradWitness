@@ -147,6 +147,8 @@ GradWitness 按参数对象身份 `id(p)` 自动合并权重共享（Tied Weight
 - **表格模式（`--pretty` / `-f table`）**：输出对齐的终端诊断表（自动遵循 `NO_COLOR` 环境变量，并在非 UTF-8 编码管道下自动降级为纯 ASCII 边框）；大模型调试时可配合 `--only-flagged` 仅展示异常参数行。
 - **严格退出码（`--strict`）**：一旦出现任何参数标志或 `foreign_optimizer_entries > 0`，进程即返回退出码 `1`。
 
+`--inspect` 在返回成功前验证报告结构、版本和告警汇总，非法报告返回退出码 `2`。极小或极大的有限梯度在范数计算下溢/上溢时改用缩放计算；若有限张量之间的绝对差值超出 float64 表示范围，`max_abs_delta` 为 `null`，而 `finite` 与 `changed` 仍保留真实观测值。
+
 ## 适用范围与边界
 
 - **单优化器、单步、常规 Eager 模型**：面向常规 PyTorch Eager 模式模型。观测期间参数对象身份、形状与 `dtype` 需保持不变；支持稠密梯度与稀疏梯度（`sparse_coo` 会先合并重复索引再计算范数）。

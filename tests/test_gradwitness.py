@@ -89,6 +89,19 @@ class ReportFormattingAndInspectTest(unittest.TestCase):
         self.assertIn("+---", decoded)
         self.assertIn("delta=0.0206", decoded)
 
+    def test_inspect_rejects_malformed_and_inconsistent_report(self) -> None:
+        for report in ({}, [], {**self.missing, "flag_counts": {}},
+                       {**self.clean, "schema_version": True}):
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "gradwitness.py"), "--inspect", "-", "--strict"],
+                input=json.dumps(report),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
     def test_cli_inspect_and_version(self) -> None:
         self.assertEqual(main(["--inspect", str(self.clean_path), "--strict"]), 0)
         self.assertEqual(
@@ -224,6 +237,34 @@ class TrainingTest(unittest.TestCase):
         r = a.after_step()
         self.assertEqual(r["flag_counts"], {"nonfinite": 1})
         json.dumps(r, allow_nan=False)
+
+    def test_finite_float64_delta_overflow_is_json_safe(self) -> None:
+        m = torch.nn.Module()
+        m.a = torch.nn.Parameter(torch.tensor(1e308, dtype=torch.float64))
+        opt = torch.optim.SGD(m.parameters(), lr=0.1)
+        audit = StepAudit(m, opt)
+        m.a.backward()
+        audit.before_step()
+        with torch.no_grad():
+            m.a.fill_(-1e308)
+        row = audit.after_step()["parameters"][0]
+        self.assertTrue(row["finite"])
+        self.assertTrue(row["changed"])
+        self.assertIsNone(row["max_abs_delta"])
+        json.dumps(audit.last_report, allow_nan=False)
+
+    def test_float64_gradient_underflow_is_not_zero(self) -> None:
+        m = torch.nn.Module()
+        m.a = torch.nn.Parameter(torch.tensor([1., 1.], dtype=torch.float64))
+        opt = torch.optim.SGD(m.parameters(), lr=0.1)
+        audit = StepAudit(m, opt)
+        m.a.grad = torch.tensor([1e-300, 1e-300], dtype=torch.float64)
+        audit.before_step()
+        opt.step()
+        report = audit.after_step()["parameters"][0]
+        self.assertEqual(report["gradient"], "nonzero")
+        self.assertGreater(report["gradient_norm"], 1e-300)
+        self.assertIn("gradient_without_update", report["flags"])
 
     def test_sparse_grad(self) -> None:
         m = torch.nn.Embedding(10, 3, sparse=True)
