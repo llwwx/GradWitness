@@ -1,20 +1,33 @@
-# GradWitness
-
 <div align="center">
-  <img src="assets/banner.svg" alt="GradWitness — single-step PyTorch parameter update witness" width="100%">
+
+<img src="assets/banner.svg" width="960" alt="GradWitness · Track gradients through one optimizer step.">
+
+**Check that PyTorch changed the parameters you meant to train.**
+
+<img src="assets/badges.svg" height="22" alt="GradWitness 0.1.1 · Python · torch ≥2.5 · Ruff">
+
+**English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) · [License](LICENSE)
+
+[Why GradWitness?](#why-gradwitness) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
+
 </div>
 
-[![CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) [![Package smoke](https://github.com/llwwx/GradWitness/actions/workflows/package-smoke.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/package-smoke.yml) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml) [![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-EE4C2C.svg)](pyproject.toml) [![0BSD](https://img.shields.io/badge/license-0BSD-blue.svg)](LICENSE)
+## Why GradWitness?
 
-**A gradient is not evidence that a weight moved. Witness the parameter changes during one real PyTorch optimization step.**
+A PyTorch training loop can look completely healthy—loss decreases smoothly, `loss.backward()` populates `.grad` tensors, and zero exceptions are raised—while critical parameters never move:
 
-**English** · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/llwwx/GradWitness/issues)
+- **Forgotten parameter groups**: You attach a new task head, adapter, or projection layer after constructing `optimizer = AdamW(...)`. It receives nonzero gradients on every backward pass, yet stays frozen at random initialization (`missing_optimizer` + `gradient_without_update`).
+- **Silent step skips & zero LR bugs**: Warmup schedule bugs (`lr = 0.0`), aggressive underflow, or unspotted AMP `GradScaler` overflow leave parameters untouched despite valid gradients (`gradient_without_update`).
+- **Disconnected subgraphs**: Conditional branches or accidental `.detach()` calls starve trainable tensors of gradients (`missing_gradient`).
+- **Accidental mutation & duplicate groups**: Frozen backbone weights drift due to manual in-place ops (`frozen_parameter_changed`), or overlapping parameter groups step the same tensor twice (`duplicate_optimizer_membership`).
 
-Check optimizer membership, gradient state, actual parameter movement, frozen-weight mutation, tied-weight aliases and BatchNorm buffer changes. No full training framework or extra forward/backward pass required.
+**GradWitness** witnesses **one real optimization step** inside your existing loop. It records optimizer membership, pre-step gradient norms, parameter change detection and promoted-precision deltas, tied-weight aliases, and `BatchNorm` buffer updates—**without running an extra forward or backward pass**.
 
-<img src="assets/terminal-demo.svg" alt="Actual terminal report catching output-layer parameters with gradients but no updates" width="100%">
+<p align="center">
+  <img src="assets/concept.svg" width="960" alt="A nonzero gradient can coexist with a frozen value">
+</p>
 
-## Quick Start
+## Quick start
 
 Try the bundled report with Python 3.10+; no PyTorch installation required:
 
@@ -33,6 +46,47 @@ Active flags: gradient_without_update=2, missing_optimizer=2
 
 `2.weight` and `2.bias` have nonzero gradients but no optimizer membership or parameter movement. Strict mode returns `1` as expected: the gate intercepted a known failure.
 
+<p align="center">
+  <img src="assets/demo.svg" width="960" alt="Step audit · saved reports">
+</p>
+
+The figure uses the installed command. For source-only inspection, replace `gradwitness` with `python gradwitness.py`.
+
+## Reading the result
+
+Two tensors account for four flags. Group flags by parameter name before estimating the number of affected weights. Reproduce the distinction with the bundled CPU demo.
+
+```python
+from gradwitness import demo
+
+report = demo(bug=True)
+bad = [p["names"][0] for p in report["parameters"] if p["flags"]]
+assert bad == ["2.weight", "2.bias"]
+assert report["flag_counts"]["missing_optimizer"] == len(bad)
+```
+
+After installing the package, this command can gate a CI job.
+
+```bash
+python gradwitness.py --inspect examples/clean.json --strict
+```
+
+## Input, output and exit codes
+
+| Item | Contract |
+| --- | --- |
+| `--inspect` | A UTF-8 report file, or `-` for stdin. Inspection alone needs no PyTorch. |
+| `unique_parameters` | Must equal the number of parameter records, with aliases grouped. |
+| `flag_counts` | Each count matches the number of rows carrying that flag. |
+
+`0` successful inspection · `1` flags or foreign entries under `--strict` · `2` invalid report or usage.
+
+Selected fields from the example report
+
+```json
+{"unique_parameters": 5, "flag_counts": {"gradient_without_update": 2, "missing_optimizer": 2}}
+```
+
 ## Witness a real training step
 
 Install the PyTorch 2.5+ build appropriate for your machine (CPU, CUDA or ROCm), then install from the checkout. GradWitness introduces no extra runtime third-party dependencies:
@@ -45,23 +99,7 @@ gradwitness --demo missing-layer --pretty --strict
 
 The clean demonstration returns `0`; the intentionally omitted output layer returns `1`. Without `--pretty`, output defaults to JSON for CI and scripting.
 
-## Why GradWitness?
-
-A PyTorch training loop can look completely healthy—loss decreases smoothly, `loss.backward()` populates `.grad` tensors, and zero exceptions are raised—while critical parameters never move:
-
-- **Forgotten parameter groups**: You attach a new task head, adapter, or projection layer after constructing `optimizer = AdamW(...)`. It receives nonzero gradients on every backward pass, yet stays frozen at random initialization (`missing_optimizer` + `gradient_without_update`).
-- **Silent step skips & zero LR bugs**: Warmup schedule bugs (`lr = 0.0`), aggressive underflow, or unspotted AMP `GradScaler` overflow leave parameters untouched despite valid gradients (`gradient_without_update`).
-- **Disconnected subgraphs**: Conditional branches or accidental `.detach()` calls starve trainable tensors of gradients (`missing_gradient`).
-- **Accidental mutation & duplicate groups**: Frozen backbone weights drift due to manual in-place ops (`frozen_parameter_changed`), or overlapping parameter groups step the same tensor twice (`duplicate_optimizer_membership`).
-
-**GradWitness** witnesses **one real optimization step** inside your existing loop. It records optimizer membership, pre-step gradient norms, parameter change detection and promoted-precision deltas, tied-weight aliases, and `BatchNorm` buffer updates—**without running an extra forward or backward pass**.
-
-
 ## Integration Recipes
-
-<p align="center">
-  <img src="assets/lifecycle.svg" alt="GradWitness single-step lifecycle diagram" width="100%"/>
-</p>
 
 ### 1. Minimal Context Manager (`track_step`)
 
@@ -71,15 +109,15 @@ Construct `StepAudit` **before** `forward()` so `BatchNorm` running statistics u
 from gradwitness import StepAudit
 
 optimizer.zero_grad()
-audit = StepAudit(model, optimizer)        # 1. before forward() to observe BN buffers
+audit = StepAudit(model, optimizer)  # 1. before forward() to observe BN buffers
 
 loss = loss_fn(model(x), y)
 loss.backward()
 
-with audit.track_step():                   # 2. snapshots pre-step grads & post-step deltas
+with audit.track_step():  # 2. snapshots pre-step grads & post-step deltas
     optimizer.step()
 
-print(audit.format_report(color=True))     # or inspect `audit.last_report` dict
+print(audit.format_report(color=True))  # or inspect `audit.last_report` dict
 ```
 
 ### 2. Mixed Precision (AMP) & Gradient Clipping
@@ -99,10 +137,10 @@ scaler.scale(loss).backward()
 scaler.unscale_(optimizer)
 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 
-audit.before_step()                        # capture unscaled, clipped gradients
+audit.before_step()  # capture unscaled, clipped gradients
 scaler.step(optimizer)
 scaler.update()
-report = audit.after_step()                # inspect before next zero_grad()
+report = audit.after_step()  # inspect before next zero_grad()
 ```
 
 ### 3. Gradient Accumulation
@@ -172,6 +210,19 @@ ruff check gradwitness.py tests/test_gradwitness.py
 ```
 
 For a bug report on [GitHub Issues](https://github.com/llwwx/GradWitness/issues), include the minimal PyTorch model, optimizer construction, versions and non-sensitive report. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
+
+## Release checks
+
+Run from a fresh checkout in an isolated environment. See the [workflow](.github/workflows/ci.yml) for the full platform matrix.
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m unittest discover -s tests -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## License
 

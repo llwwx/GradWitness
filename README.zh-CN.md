@@ -1,18 +1,31 @@
-# GradWitness
-
 <div align="center">
-  <img src="assets/banner.svg" alt="GradWitness — 真实优化步参数更新验证器" width="100%">
+
+<img src="assets/banner.zh-CN.svg" width="960" alt="GradWitness · 追踪一次优化步骤中的梯度与参数变化。">
+
+**核实 PyTorch 实际更新了哪些计划训练的参数。**
+
+<img src="assets/badges.zh-CN.svg" height="22" alt="GradWitness 0.1.1 · Python · torch ≥2.5 · Ruff">
+
+[English](README.md) · **简体中文** · [CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) · [许可](LICENSE)
+
+[为什么需要 GradWitness？](#为什么需要-gradwitness) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
+
 </div>
 
-[![CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) [![Package smoke](https://github.com/llwwx/GradWitness/actions/workflows/package-smoke.yml/badge.svg?branch=main)](https://github.com/llwwx/GradWitness/actions/workflows/package-smoke.yml) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml) [![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-EE4C2C.svg)](pyproject.toml) [![0BSD](https://img.shields.io/badge/license-0BSD-blue.svg)](LICENSE)
+## 为什么需要 GradWitness？
 
-**梯度存在，不代表权重真的更新了。GradWitness 记录一次真实 PyTorch 优化步的参数变化。**
+在 PyTorch 训练中，“Loss 在下降且不报错”并不代表所有模块都在正常学习：
 
-[English](README.md) · **简体中文** · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [问题反馈](https://github.com/llwwx/GradWitness/issues)
+- **新模块漏进优化器**：在构造完 `optimizer = AdamW(...)` 之后才挂载新的分类头、Adapter 或投影层。反向传播时这些层拥有非零梯度，但优化器里根本没有它们，权重始终停留在随机初始化（触发 `missing_optimizer` + `gradient_without_update`）。
+- **静默跳过更新或零学习率陷阱**：Warmup 调度写错导致 `lr = 0.0`、混合精度 `GradScaler` 溢出跳过更新，或低精度下溢导致有梯度却无实际参数变化（`gradient_without_update`）。
+- **计算图意外断连**：条件分支未激活或误加 `.detach()` 导致可训练参数拿不到梯度（`missing_gradient`）。
+- **冻结层被意外篡改或参数重复注册**：冻结骨干网络被手写 Hook 原地修改（`frozen_parameter_changed`），或正则分组规则重叠导致同一参数被添加进多个 `param_groups`（`duplicate_optimizer_membership`）。
 
-同时检查优化器成员、梯度状态、实际参数变化、冻结参数意外修改、共享参数别名和 BatchNorm 缓冲区。不包装整个训练框架，不额外执行 forward/backward。
+**GradWitness** 作为无侵入的“单步目击者”，直接挂载在你原有的**真实单步训练**上，一次性核验优化器成员关系、step 前梯度范数、参数是否实际变化及提升精度后的变化量、权重共享（Tied Weights）别名合并以及 `BatchNorm` 统计缓存变化——**无需额外执行一次前向或反向传播**。
 
-<img src="assets/terminal-demo.svg" alt="真实终端报告：被遗漏的输出层参数拥有梯度但未更新" width="100%">
+<p align="center">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="梯度非零，参数值却可能原地不动">
+</p>
 
 ## 快速上手
 
@@ -33,6 +46,47 @@ Active flags: gradient_without_update=2, missing_optimizer=2
 
 `2.weight` 和 `2.bias` 有非零梯度却不属于优化器，也没有更新。严格模式预期退出码 `1`，说明诊断门禁成功拦截故障。
 
+<p align="center">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="单步审计 · 读取已保存的报告">
+</p>
+
+图中使用安装后的命令。仅从源码查看报告时，可将 `gradwitness` 换为 `python gradwitness.py`。
+
+## 解读结果
+
+两项参数各触发两个标志，合计四个。按参数名统计可避免重复计算。下面用内置 CPU 示例验证。
+
+```python
+from gradwitness import demo
+
+report = demo(bug=True)
+bad = [p["names"][0] for p in report["parameters"] if p["flags"]]
+assert bad == ["2.weight", "2.bias"]
+assert report["flag_counts"]["missing_optimizer"] == len(bad)
+```
+
+安装后可将这条命令加入 CI，检查示例是否通过。
+
+```bash
+python gradwitness.py --inspect examples/clean.json --strict
+```
+
+## 输入、输出与退出码
+
+| 项目 | 约束 |
+| --- | --- |
+| `--inspect` | UTF-8 报告文件，`-` 表示标准输入。仅读取报告时无需安装 PyTorch。 |
+| `unique_parameters` | 等于按别名合并后的参数记录数。 |
+| `flag_counts` | 每一项计数都要与含该标志的行数相符。 |
+
+`0` 检查成功 · `1` 严格模式下发现标志或模型外的参数 · `2` 报告或参数错误。
+
+示例报告中的部分字段
+
+```json
+{"unique_parameters": 5, "flag_counts": {"gradient_without_update": 2, "missing_optimizer": 2}}
+```
+
 ## 运行真实优化步
 
 安装适合自己设备的 PyTorch 2.5 及以上版本（CPU 或 CUDA/ROCm），然后在仓库目录安装本项目，无额外运行时第三方依赖：
@@ -45,23 +99,7 @@ gradwitness --demo missing-layer --pretty --strict
 
 第一个演示退出 `0`；第二个有意遗漏输出层，退出 `1`。默认输出 JSON；`--only-flagged` 适合快速排查模型中的异常参数。
 
-## 为什么需要 GradWitness？
-
-在 PyTorch 训练中，“Loss 在下降且不报错”并不代表所有模块都在正常学习：
-
-- **新模块漏进优化器**：在构造完 `optimizer = AdamW(...)` 之后才挂载新的分类头、Adapter 或投影层。反向传播时这些层拥有非零梯度，但优化器里根本没有它们，权重始终停留在随机初始化（触发 `missing_optimizer` + `gradient_without_update`）。
-- **静默跳过更新或零学习率陷阱**：Warmup 调度写错导致 `lr = 0.0`、混合精度 `GradScaler` 溢出跳过更新，或低精度下溢导致有梯度却无实际参数变化（`gradient_without_update`）。
-- **计算图意外断连**：条件分支未激活或误加 `.detach()` 导致可训练参数拿不到梯度（`missing_gradient`）。
-- **冻结层被意外篡改或参数重复注册**：冻结骨干网络被手写 Hook 原地修改（`frozen_parameter_changed`），或正则分组规则重叠导致同一参数被添加进多个 `param_groups`（`duplicate_optimizer_membership`）。
-
-**GradWitness** 作为无侵入的“单步目击者”，直接挂载在你原有的**真实单步训练**上，一次性核验优化器成员关系、step 前梯度范数、参数是否实际变化及提升精度后的变化量、权重共享（Tied Weights）别名合并以及 `BatchNorm` 统计缓存变化——**无需额外执行一次前向或反向传播**。
-
-
 ## 接入示例
-
-<p align="center">
-  <img src="assets/lifecycle.svg" alt="GradWitness 单步观测生命周期" width="100%"/>
-</p>
 
 ### 1. 极简上下文管理器（`track_step`）
 
@@ -71,15 +109,15 @@ gradwitness --demo missing-layer --pretty --strict
 from gradwitness import StepAudit
 
 optimizer.zero_grad()
-audit = StepAudit(model, optimizer)        # 1. 在 forward() 前构造，以捕获 BN 统计量变化
+audit = StepAudit(model, optimizer)  # 1. 在 forward() 前构造，以捕获 BN 统计量变化
 
 loss = loss_fn(model(x), y)
 loss.backward()
 
-with audit.track_step():                   # 2. 自动在 step 前后完成快照与对比
+with audit.track_step():  # 2. 自动在 step 前后完成快照与对比
     optimizer.step()
 
-print(audit.format_report(color=True))     # 打印诊断表，或读取 `audit.last_report` 字典
+print(audit.format_report(color=True))  # 打印诊断表，或读取 `audit.last_report` 字典
 ```
 
 ### 2. 混合精度（AMP）与梯度裁剪
@@ -99,10 +137,10 @@ scaler.scale(loss).backward()
 scaler.unscale_(optimizer)
 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 
-audit.before_step()                        # 捕获反缩放及裁剪后的真实梯度
+audit.before_step()  # 捕获反缩放及裁剪后的真实梯度
 scaler.step(optimizer)
 scaler.update()
-report = audit.after_step()                # 在下一次 zero_grad() 前读取结果
+report = audit.after_step()  # 在下一次 zero_grad() 前读取结果
 ```
 
 ### 3. 梯度累积（Gradient Accumulation）
@@ -166,6 +204,19 @@ ruff check gradwitness.py tests/test_gradwitness.py
 ```
 
 请在 [Issues](https://github.com/llwwx/GradWitness/issues) 提供最小 PyTorch 模型、优化器构造方式、版本和无敏感数据的报告。详见[贡献指南](CONTRIBUTING.md)。
+
+## 发布前验证
+
+在独立环境中，从干净的仓库根目录运行。完整平台组合见 [CI 配置](.github/workflows/ci.yml)。
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m unittest discover -s tests -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## 开源许可
 

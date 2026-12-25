@@ -1,4 +1,5 @@
 """Observe one PyTorch optimization step without modifying training."""
+
 from __future__ import annotations
 
 import argparse
@@ -152,9 +153,7 @@ class StepAudit:
                         self.bn[f"{name}.{key}".lstrip(".")] = (m, key, _copy(value))
         self.phase: Literal["initial", "captured", "finished"] = "initial"
         self.foreign: int = 0
-        self.snapshots: dict[
-            int, tuple[torch.Tensor, bool, GradState, float | None, int]
-        ] = {}
+        self.snapshots: dict[int, tuple[torch.Tensor, bool, GradState, float | None, int]] = {}
         self.last_report: StepReport | None = None
 
     def before_step(self) -> None:
@@ -164,9 +163,7 @@ class StepAudit:
         current = {id(p) for p in self.model.parameters()}
         if current != set(self.params):
             raise ValueError("model parameter objects changed since audit construction")
-        membership = Counter(
-            id(p) for g in self.optimizer.param_groups for p in g["params"]
-        )
+        membership = Counter(id(p) for g in self.optimizer.param_groups for p in g["params"])
         membership_ids = set(membership)
         self.foreign = sum(membership[k] for k in membership_ids - set(self.params))
         self.snapshots = {}
@@ -358,10 +355,7 @@ def format_report(
                 )
             )
 
-        widths = [
-            max(len(headers[i]), *(len(r[i]) for r in raw_rows))
-            for i in range(len(headers))
-        ]
+        widths = [max(len(headers[i]), *(len(r[i]) for r in raw_rows)) for i in range(len(headers))]
         right_align = {2, 4, 6}
 
         def _pad(text: str, idx: int) -> str:
@@ -375,9 +369,7 @@ def format_report(
         lines.append(f"{c_dim}{top}{c_reset}")
         hdr_cells = [f"{c_bold}{_pad(headers[i], i)}{c_reset}" for i in range(len(headers))]
         lines.append(
-            f"{c_dim}│{c_reset} "
-            + f" {c_dim}│{c_reset} ".join(hdr_cells)
-            + f" {c_dim}│{c_reset}"
+            f"{c_dim}│{c_reset} " + f" {c_dim}│{c_reset} ".join(hdr_cells) + f" {c_dim}│{c_reset}"
         )
         lines.append(f"{c_dim}{mid}{c_reset}")
 
@@ -389,9 +381,7 @@ def format_report(
             else:
                 cells[-1] = f"{c_green}{cells[-1]}{c_reset}"
             lines.append(
-                f"{c_dim}│{c_reset} "
-                + f" {c_dim}│{c_reset} ".join(cells)
-                + f" {c_dim}│{c_reset}"
+                f"{c_dim}│{c_reset} " + f" {c_dim}│{c_reset} ".join(cells) + f" {c_dim}│{c_reset}"
             )
         lines.append(f"{c_dim}{bot}{c_reset}")
     elif only_flagged:
@@ -444,6 +434,16 @@ def _use_color(mode: str) -> bool:
     if mode == "never" or "NO_COLOR" in os.environ:
         return False
     return hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject ambiguous input instead of silently accepting the last value."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
 
 
 def _validate_report(report: Any) -> None:
@@ -564,10 +564,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.inspect is not None:
         try:
             if args.inspect == "-":
-                report = json.load(sys.stdin)
+                report = json.load(sys.stdin, object_pairs_hook=_unique_object)
             else:
                 with open(args.inspect, encoding="utf-8") as fh:
-                    report = json.load(fh)
+                    report = json.load(fh, object_pairs_hook=_unique_object)
             _validate_report(report)
         except (OSError, ValueError, TypeError, OverflowError) as exc:
             p.error(f"failed to read report {args.inspect!r}: {exc}")
@@ -589,8 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2, allow_nan=False))
 
     return int(
-        args.strict
-        and bool(report.get("flag_counts") or report.get("foreign_optimizer_entries"))
+        args.strict and bool(report.get("flag_counts") or report.get("foreign_optimizer_entries"))
     )
 
 

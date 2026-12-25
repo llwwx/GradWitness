@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="336" viewBox="0 0 960 336" xml:lang="en" role="img" aria-labelledby="title">
+<title id="title">GradWitness · A nonzero gradient can coexist with a frozen value</title>
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#101d31"/><stop offset="1" stop-color="#0a1221"/>
+</linearGradient>
+<radialGradient id="light" cx="0.75" cy="0.25" r="0.8">
+<stop stop-color="#bcb1ff" stop-opacity=".13"/><stop offset="1" stop-color="#bcb1ff" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect x="0.5" y="0.5" width="959" height="335" rx="18" fill="url(#base)" stroke="#314257"/>
+<rect x="1" y="1" width="958" height="334" rx="18" fill="url(#light)" stroke="none"/>
+<text x="32" y="43" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="25" fill="#f5f8ff" text-anchor="start" font-weight="650">A nonzero gradient can coexist with a frozen value</text>
+<text x="35" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#bcb1ff" text-anchor="start" font-weight="650">Parameter</text>
+<text x="295" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#bcb1ff" text-anchor="start" font-weight="650">Optimizer memberships</text>
+<text x="606" y="89" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#bcb1ff" text-anchor="start" font-weight="650">Recorded change</text>
+<path d="M34 102H926" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="115" width="208" height="60" rx="9" fill="#16273b" stroke="#314257"/>
+<text x="136" y="151" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="middle" font-weight="650">0.weight</text>
+<path d="M251 145h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M561 145h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295" y="151" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="400">1</text>
+<rect x="606" y="115" width="319" height="60" rx="9" fill="#68e4bb" stroke="none" fill-opacity=".08"/>
+<rect x="606" y="122" width="3" height="46" rx="1.5" fill="#68e4bb" stroke="none"/>
+<text x="626" y="151" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#68e4bb" text-anchor="start" font-weight="650">Updated</text>
+<rect x="32" y="194" width="208" height="60" rx="9" fill="#16273b" stroke="#314257"/>
+<text x="136" y="230" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="middle" font-weight="650">2.weight</text>
+<path d="M251 224h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M561 224h28m-6 -6l6 6 -6 6" fill="none" stroke="#88a4c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295" y="230" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="400">0</text>
+<rect x="606" y="194" width="319" height="60" rx="9" fill="#ffad86" stroke="none" fill-opacity=".08"/>
+<rect x="606" y="201" width="3" height="46" rx="1.5" fill="#ffad86" stroke="none"/>
+<text x="626" y="230" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#ffad86" text-anchor="start" font-weight="650">gradient_without_update</text>
+<path d="M34 273H926" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="309" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#aec3db" text-anchor="start" font-weight="400">Both weights have nonzero gradients in missing-layer.json. Only one belongs to SGD.</text>
+</svg>

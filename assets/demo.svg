@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" xml:lang="en" role="img" aria-labelledby="title">
+<title id="title">GradWitness · Step audit · saved reports</title>
+<defs>
+<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#101d31"/><stop offset="1" stop-color="#0a1221"/>
+</linearGradient>
+<radialGradient id="light" cx="0.75" cy="0.25" r="0.8">
+<stop stop-color="#bcb1ff" stop-opacity=".13"/><stop offset="1" stop-color="#bcb1ff" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect x="0.5" y="0.5" width="959" height="363" rx="18" fill="url(#base)" stroke="#314257"/>
+<rect x="1" y="1" width="958" height="362" rx="18" fill="url(#light)" stroke="none"/>
+<rect x="19" y="17" width="922" height="329" rx="12" fill="#080f1b" stroke="#314257"/>
+<circle cx="42" cy="40" r="5" fill="#ff917d" stroke="none"/>
+<circle cx="60" cy="40" r="5" fill="#f5ce7b" stroke="none"/>
+<circle cx="78" cy="40" r="5" fill="#5dd9ab" stroke="none"/>
+<text x="107" y="45" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#aec3db" text-anchor="start" font-weight="650">Step audit · saved reports</text>
+<text x="918" y="45" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#bcb1ff" text-anchor="end" font-weight="650">CLI output · excerpt</text>
+<path d="M20 61H940" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g xml:space="preserve">
+<text x="42" y="96" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="13.58" fill="#bcb1ff" text-anchor="start" font-weight="650">$ gradwitness --inspect examples/missing-layer.json --pretty --only-flagged --strict</text>
+<rect x="814" y="76" width="104" height="27" rx="6" fill="#ffad86" stroke="none" fill-opacity=".13"/>
+<text x="866" y="95" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="15" fill="#ffad86" text-anchor="middle" font-weight="650">exit 1</text>
+<text x="42" y="129.43" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">GradWitness Audit [FLAGGED] — 4 flag(s) across 2/5 parameter(s).</text>
+<text x="42" y="162.86" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">Parameters: 5 unique  │  Foreign opt entries: 0  │  BN buffers: 3/3 changed</text>
+<text x="42" y="196.29" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">Active flags: gradient_without_update=2, missing_optimizer=2</text>
+<text x="42" y="239.71428571428578" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="15.01" fill="#bcb1ff" text-anchor="start" font-weight="650">$ gradwitness --inspect examples/clean.json --pretty --only-flagged --strict</text>
+<rect x="814" y="219.71428571428578" width="104" height="27" rx="6" fill="#68e4bb" stroke="none" fill-opacity=".13"/>
+<text x="866" y="238.71428571428578" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="15" fill="#68e4bb" text-anchor="middle" font-weight="650">exit 0</text>
+<text x="42" y="273.14" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="14.947812262390267" fill="#f5f8ff" text-anchor="start" font-weight="400">GradWitness Audit [PASS] — All observed parameters updated cleanly with no diagnostic flags.</text>
+<text x="42" y="306.57" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="14.947812262390267" fill="#f5f8ff" text-anchor="start" font-weight="400">Parameters: 5 unique  │  Foreign opt entries: 0  │  BN buffers: 3/3 changed</text>
+<text x="42" y="340.0" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="14.947812262390267" fill="#f5f8ff" text-anchor="start" font-weight="400">No flagged parameters to display.</text>
+</g>
+</svg>

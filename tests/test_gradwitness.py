@@ -90,8 +90,12 @@ class ReportFormattingAndInspectTest(unittest.TestCase):
         self.assertIn("delta=0.0206", decoded)
 
     def test_inspect_rejects_malformed_and_inconsistent_report(self) -> None:
-        for report in ({}, [], {**self.missing, "flag_counts": {}},
-                       {**self.clean, "schema_version": True}):
+        for report in (
+            {},
+            [],
+            {**self.missing, "flag_counts": {}},
+            {**self.clean, "schema_version": True},
+        ):
             result = subprocess.run(
                 [sys.executable, str(ROOT / "gradwitness.py"), "--inspect", "-", "--strict"],
                 input=json.dumps(report),
@@ -255,7 +259,7 @@ class TrainingTest(unittest.TestCase):
 
     def test_float64_gradient_underflow_is_not_zero(self) -> None:
         m = torch.nn.Module()
-        m.a = torch.nn.Parameter(torch.tensor([1., 1.], dtype=torch.float64))
+        m.a = torch.nn.Parameter(torch.tensor([1.0, 1.0], dtype=torch.float64))
         opt = torch.optim.SGD(m.parameters(), lr=0.1)
         audit = StepAudit(m, opt)
         m.a.grad = torch.tensor([1e-300, 1e-300], dtype=torch.float64)
