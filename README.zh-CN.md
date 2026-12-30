@@ -12,6 +12,20 @@
 
 </div>
 
+**一分钟验证冻结策略** · 微调时，训练头有没有更新，BatchNorm 统计量有没有保持不变？在仓库根目录用 Python 3.10+ 检查已存报告，无需安装 PyTorch。以下是输出末三行。
+
+```bash
+python gradwitness.py --inspect examples/clean.json --expect-update "2.*" --expect-static "1.running_*" --pretty --color never
+```
+
+```text
+Step expectations [FAILED]  checked=4  violations=2
+  1.running_mean: expected unchanged, observed changed
+  1.running_var: expected unchanged, observed changed
+```
+
+预期退出 `1`。常规参数检查通过，但这一步中两项运行统计量都发生了变化。
+
 ## 为什么需要 GradWitness？
 
 在 PyTorch 训练中，“Loss 在下降且不报错”并不代表所有模块都在正常学习：
@@ -79,13 +93,29 @@ python gradwitness.py --inspect examples/clean.json --strict
 | `unique_parameters` | 等于按别名合并后的参数记录数。 |
 | `flag_counts` | 每一项计数都要与含该标志的行数相符。 |
 
-`0` 检查成功 · `1` 严格模式下发现标志或模型外的参数 · `2` 报告或参数错误。
+`0` 检查成功 · `1` 未满足更新预期，或严格模式下发现标志或模型外的参数 · `2` 报告或参数错误。
 
 示例报告中的部分字段
 
 ```json
 {"unique_parameters": 5, "flag_counts": {"gradient_without_update": 2, "missing_optimizer": 2}}
 ```
+
+### 检查预定的冻结策略
+
+两种输入都支持重复传入 `--expect-update GLOB` 和 `--expect-static GLOB`。请给模式加引号，避免被终端提前展开。区分大小写的 Shell 通配符匹配完整的参数别名及 BatchNorm 缓冲区名称。共享权重只计一次。模式无匹配或同一张量的规则冲突时退出 `2`。无法判定变化（例如出现非有限值）时，两种预期都会失败。
+
+```python
+import json
+from pathlib import Path
+from gradwitness import check_expectations
+
+step = json.loads(Path("examples/clean.json").read_text(encoding="utf-8"))
+checks = check_expectations(step, update=["2.*"], static=["1.running_*"])
+assert checks["checked"] == 4 and len(checks["violations"]) == 2
+```
+
+启用预期检查后，JSON 在外层保留原始 `report`，并以 `expectations` 给出检查数 `checked` 和违反项 `violations`。违反任一预期退出 `1`。再加 `--strict` 可同时检查常规标志和模型外的参数。检查依据是张量的实际变化，包含前向传播期间的缓存更新，与 `requires_grad` 的取值无关。
 
 ## 运行真实优化步
 

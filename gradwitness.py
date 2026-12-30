@@ -8,8 +8,9 @@ import math
 import os
 import sys
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from fnmatch import fnmatchcase
 from typing import TYPE_CHECKING, Any, Literal, TextIO, TypedDict
 
 if TYPE_CHECKING:
@@ -18,7 +19,10 @@ if TYPE_CHECKING:
 __version__ = "0.1.1"
 __all__ = [
     "BufferRow",
+    "ExpectationResult",
     "GradState",
+    "Violation",
+    "check_expectations",
     "ParameterRow",
     "StepAudit",
     "StepReport",
@@ -293,7 +297,7 @@ def format_report(
 
     if healthy:
         badge = f"{c_bold}{c_green}PASS{c_reset}"
-        headline = "All observed parameters updated cleanly with no diagnostic flags."
+        headline = "No parameter flags or foreign optimizer entries."
     else:
         badge = f"{c_bold}{c_red}FLAGGED{c_reset}"
         parts = []
@@ -391,7 +395,10 @@ def format_report(
         bn_parts = []
         for b in buffers:
             delta_s = _fmt_num(b.get("max_abs_delta"), finite=bool(b.get("finite", True)))
-            state_s = f"Δ={delta_s}" if b.get("changed") else "unchanged"
+            if not b.get("finite") or b.get("changed") is None:
+                state_s = "unknown"
+            else:
+                state_s = f"Δ={delta_s}" if b["changed"] else "unchanged"
             bn_parts.append(f"{c_cyan}{b['name']}{c_reset} ({state_s})")
         lines.append(f"{c_dim}BatchNorm buffers:{c_reset} " + ", ".join(bn_parts))
 
@@ -509,6 +516,86 @@ def _validate_report(report: Any) -> None:
     json.dumps(report, allow_nan=False)
 
 
+class Violation(TypedDict):
+    names: list[str]
+    expected: str
+    observed: str
+
+
+class ExpectationResult(TypedDict):
+    checked: int
+    violations: list[Violation]
+
+
+def check_expectations(
+    report: StepReport,
+    *,
+    update: Sequence[str] = (),
+    static: Sequence[str] = (),
+) -> ExpectationResult:
+    """Check every tensor selected by a case-sensitive shell pattern, once per alias group.
+
+    Selectors match both parameters and BatchNorm buffers. Unmatched patterns or
+    conflicting demands are configuration errors. Unknown movement fails either rule.
+    """
+    _validate_report(report)
+    targets = [(row["names"], row["finite"], row.get("changed")) for row in report["parameters"]]
+    targets.extend(
+        ([buf["name"]], buf["finite"], buf.get("changed")) for buf in report["batchnorm_buffers"]
+    )
+    by_name: dict[str, int] = {}
+    for index, (names, _, _) in enumerate(targets):
+        for name in names:
+            if not name or name in by_name:
+                raise ValueError(f"empty or ambiguous tensor name: {name!r}")
+            by_name[name] = index
+    wanted: dict[int, bool] = {}
+    for patterns, changed in ((update, True), (static, False)):
+        if isinstance(patterns, str):
+            raise ValueError("pass a sequence of patterns, e.g. ['head.*']")
+        for pattern in patterns:
+            if not isinstance(pattern, str) or not pattern:
+                raise ValueError("expectations require non-empty string patterns")
+            matches = {i for name, i in by_name.items() if fnmatchcase(name, pattern)}
+            if not matches:
+                raise ValueError(f"no tensor matches {pattern!r}")
+            for i in matches:
+                if wanted.setdefault(i, changed) != changed:
+                    raise ValueError(f"conflicting expectations for {targets[i][0]!r}")
+    if not wanted:
+        raise ValueError("provide at least one update or static pattern")
+    violations: list[Violation] = []
+    for i, (names, finite, observed) in enumerate(targets):
+        if i not in wanted:
+            continue
+        if not finite:
+            observed = None
+        if observed is not wanted[i]:
+            violations.append(
+                {
+                    "names": list(names),
+                    "expected": "changed" if wanted[i] else "unchanged",
+                    "observed": "unknown"
+                    if observed is None
+                    else ("changed" if observed else "unchanged"),
+                }
+            )
+    return {"checked": len(wanted), "violations": violations}
+
+
+def _format_expectations(result: ExpectationResult) -> str:
+    problems = result["violations"]
+    status = "FAILED" if problems else "PASS"
+    lines = [
+        f"Step expectations [{status}]  checked={result['checked']}  violations={len(problems)}"
+    ]
+    for row in problems:
+        lines.append(
+            f"  {' = '.join(row['names'])}: expected {row['expected']}, observed {row['observed']}"
+        )
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="gradwitness", description=__doc__)
     src = p.add_mutually_exclusive_group(required=True)
@@ -559,6 +646,14 @@ def main(argv: list[str] | None = None) -> int:
         action="version",
         version=f"%(prog)s {__version__}",
     )
+    for option, state in (("update", "change"), ("static", "remain unchanged")):
+        p.add_argument(
+            f"--expect-{option}",
+            metavar="GLOB",
+            action="append",
+            default=[],
+            help=f"require all matching parameters and BatchNorm buffers to {state} (repeatable)",
+        )
     args = p.parse_args(argv)
 
     if args.inspect is not None:
@@ -569,7 +664,7 @@ def main(argv: list[str] | None = None) -> int:
                 with open(args.inspect, encoding="utf-8") as fh:
                     report = json.load(fh, object_pairs_hook=_unique_object)
             _validate_report(report)
-        except (OSError, ValueError, TypeError, OverflowError) as exc:
+        except (OSError, ValueError, TypeError, OverflowError, RecursionError) as exc:
             p.error(f"failed to read report {args.inspect!r}: {exc}")
     else:
         try:
@@ -577,6 +672,16 @@ def main(argv: list[str] | None = None) -> int:
         except ImportError:
             p.error("install CPU or GPU PyTorch before using GradWitness")
 
+    expectations = None
+    if args.expect_update or args.expect_static:
+        try:
+            expectations = check_expectations(
+                report,
+                update=args.expect_update,
+                static=args.expect_static,
+            )
+        except (ValueError, TypeError, OverflowError) as exc:
+            p.error(str(exc))
     if args.format == "table":
         _safe_write(
             format_report(
@@ -585,12 +690,18 @@ def main(argv: list[str] | None = None) -> int:
                 color=_use_color(args.color),
             )
         )
+        if expectations is not None:
+            _safe_write(_format_expectations(expectations))
     else:
-        print(json.dumps(report, indent=2, allow_nan=False))
+        output = (
+            report if expectations is None else {"report": report, "expectations": expectations}
+        )
+        print(json.dumps(output, indent=2, allow_nan=False))
 
-    return int(
-        args.strict and bool(report.get("flag_counts") or report.get("foreign_optimizer_entries"))
+    strict_failed = args.strict and bool(
+        report["flag_counts"] or report["foreign_optimizer_entries"]
     )
+    return int(strict_failed or bool(expectations and expectations["violations"]))
 
 
 if __name__ == "__main__":

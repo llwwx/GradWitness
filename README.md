@@ -12,6 +12,20 @@
 
 </div>
 
+**One minute from a checkout** · Did fine-tuning move the head while keeping BatchNorm statistics fixed? Inspect a saved step with Python 3.10+ and no PyTorch. The last three lines show the result.
+
+```bash
+python gradwitness.py --inspect examples/clean.json --expect-update "2.*" --expect-static "1.running_*" --pretty --color never
+```
+
+```text
+Step expectations [FAILED]  checked=4  violations=2
+  1.running_mean: expected unchanged, observed changed
+  1.running_var: expected unchanged, observed changed
+```
+
+Exit `1` is expected. The normal parameter checks pass, yet both running statistics moved in this single step.
+
 ## Why GradWitness?
 
 A PyTorch training loop can look completely healthy—loss decreases smoothly, `loss.backward()` populates `.grad` tensors, and zero exceptions are raised—while critical parameters never move:
@@ -79,13 +93,29 @@ python gradwitness.py --inspect examples/clean.json --strict
 | `unique_parameters` | Must equal the number of parameter records, with aliases grouped. |
 | `flag_counts` | Each count matches the number of rows carrying that flag. |
 
-`0` successful inspection · `1` flags or foreign entries under `--strict` · `2` invalid report or usage.
+`0` successful inspection · `1` unmet expectations or flags or foreign entries under `--strict` · `2` invalid report or usage.
 
 Selected fields from the example report
 
 ```json
 {"unique_parameters": 5, "flag_counts": {"gradient_without_update": 2, "missing_optimizer": 2}}
 ```
+
+### Enforce the intended freeze policy
+
+Repeat `--expect-update GLOB` and `--expect-static GLOB` with either input mode. Quote patterns so your shell leaves them intact. Case-sensitive shell patterns match full parameter aliases **and** BatchNorm buffer names. Each tied tensor counts once. A typo matching nothing or opposing rules on one tensor exit `2`. Unknown movement (including nonfinite tensors) fails either rule.
+
+```python
+import json
+from pathlib import Path
+from gradwitness import check_expectations
+
+step = json.loads(Path("examples/clean.json").read_text(encoding="utf-8"))
+checks = check_expectations(step, update=["2.*"], static=["1.running_*"])
+assert checks["checked"] == 4 and len(checks["violations"]) == 2
+```
+
+With expectations enabled JSON wraps the original `report` and adds `expectations` containing `checked` and `violations`. Any violation exits `1`. Add `--strict` to gate ordinary flags and foreign optimizer entries too. This tests observed movement, including buffer updates in forward, independently of the value of `requires_grad`.
 
 ## Witness a real training step
 
@@ -186,11 +216,12 @@ GradWitness deduplicates shared/tied weights by Python object identity (`id(p)`)
 usage: gradwitness [-h] (--demo {clean,missing-layer} | --inspect JSON_FILE)
                    [-f {json,table}] [-p] [--only-flagged]
                    [--color {auto,always,never}] [--strict] [-V]
+                   [--expect-update GLOB] [--expect-static GLOB]
 ```
 
 - **Default output (`--format json`)**: Emits strict RFC-compliant JSON (`allow_nan=False`, `schema_version: 1`) suitable for programmatic checks. See [`examples/clean.json`](examples/clean.json) and [`examples/missing-layer.json`](examples/missing-layer.json) for complete reference payloads.
 - **Table output (`--pretty` / `-f table`)**: Renders an aligned Unicode box-drawing summary (automatically falling back to ASCII borders on non-UTF-8 pipes and honoring `NO_COLOR`). Combine with `--only-flagged` on hundred-layer models to isolate problem tensors immediately.
-- **Exit codes**: Returns `0` normally; with `--strict`, returns `1` whenever `flag_counts` is non-empty or `foreign_optimizer_entries > 0`.
+- **Exit codes**: Unmet movement expectations return `1`. With `--strict`, the command also returns `1` whenever `flag_counts` is non-empty or `foreign_optimizer_entries > 0`.
 
 The `--inspect` command validates report structure, schema and flag summaries before reporting success; malformed input exits with code `2`. Very small or large finite gradients use a scaled norm calculation when direct reduction underflows or overflows. For a finite tensor pair whose delta magnitude exceeds the float64 range, `max_abs_delta` is `null`, while `finite` and `changed` remain factual.
 

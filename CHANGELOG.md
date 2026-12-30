@@ -3,6 +3,10 @@
 All notable changes to **GradWitness** are documented in this file.
 Format follows standard Keep a Changelog conventions.
 
+## Unreleased
+
+- Check per-tensor movement with check_expectations(), --expect-update and --expect-static. Detect ambiguous aliases and report unknown buffer movement accurately.
+
 ## [0.1.1] - 2026-12-20
 
 ### Fixed
