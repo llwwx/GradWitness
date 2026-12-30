@@ -55,6 +55,7 @@ Actual output excerpt:
 
 ```text
 GradWitness Audit [FLAGGED] — 4 flag(s) across 2/5 parameter(s).
+Parameters: 5 unique  │  Foreign opt entries: 0  │  BN buffers: 3/3 changed
 Active flags: gradient_without_update=2, missing_optimizer=2
 ```
 
@@ -79,7 +80,7 @@ assert bad == ["2.weight", "2.bias"]
 assert report["flag_counts"]["missing_optimizer"] == len(bad)
 ```
 
-After installing the package, this command can gate a CI job.
+From the checkout, this command can gate a CI job without PyTorch.
 
 ```bash
 python gradwitness.py --inspect examples/clean.json --strict
@@ -93,7 +94,7 @@ python gradwitness.py --inspect examples/clean.json --strict
 | `unique_parameters` | Must equal the number of parameter records, with aliases grouped. |
 | `flag_counts` | Each count matches the number of rows carrying that flag. |
 
-`0` successful inspection · `1` unmet expectations or flags or foreign entries under `--strict` · `2` invalid report or usage.
+`0` successful inspection · `1` for unmet expectations, or for flags or foreign optimizer entries when `--strict` is set · `2` invalid report or usage.
 
 Selected fields from the example report
 
@@ -127,7 +128,7 @@ gradwitness --demo clean --pretty --strict
 gradwitness --demo missing-layer --pretty --strict
 ```
 
-The clean demonstration returns `0`; the intentionally omitted output layer returns `1`. Without `--pretty`, output defaults to JSON for CI and scripting.
+The clean demonstration returns `0`; the intentionally omitted output layer returns `1`. Output defaults to JSON for CI and scripting. Use `--pretty --only-flagged` to list just the flagged parameters in a table.
 
 ## Integration Recipes
 
@@ -177,18 +178,22 @@ report = audit.after_step()  # inspect before next zero_grad()
 
 Place `StepAudit(model, optimizer)` before the final micro-batch `forward()` (or before the full accumulation window if you want cumulative `BatchNorm` buffer movement across all micro-batches), and call `before_step()` / `after_step()` only around the step where `optimizer.step()` actually runs.
 
-### 4. One-Step Smoke Test in `pytest` / `unittest`
+### 4. One-step smoke test in `pytest`
 
-Drop a 5-line regression test into CI whenever you refactor model heads, LoRA adapters, or parameter-group builders:
+Supply your own `model`, `optimizer`, `batch` and `loss_fn` fixtures after refactoring a model head, LoRA adapter or parameter groups. This test checks flags and foreign optimizer entries. A parameter with a zero gradient can stay unchanged without a flag. Use `check_expectations` to require movement.
 
 ```python
-def test_first_step_updates_all_trainable_params(model, optimizer, batch):
+from gradwitness import StepAudit
+
+
+def test_first_step_updates_cleanly(model, optimizer, batch, loss_fn):
     optimizer.zero_grad()
     audit = StepAudit(model, optimizer)
     loss_fn(model(batch.x), batch.y).backward()
     with audit.track_step():
         optimizer.step()
     report = audit.last_report
+    assert report is not None
     assert report["flag_counts"] == {}, audit.format_report(only_flagged=True)
     assert report["foreign_optimizer_entries"] == 0
 ```
@@ -203,14 +208,16 @@ GradWitness deduplicates shared/tied weights by Python object identity (`id(p)`)
 | `duplicate_optimizer_membership` | `optimizer_memberships > 1` | Overlapping parameter-group rules (e.g. decay vs. no-decay regex matching the same tensor twice). |
 | `missing_gradient` | `requires_grad=True` and `p.grad is None` | Unused conditional branch, accidental `.detach()`, or loss disconnected from module output. |
 | `nonfinite` | `NaN`/`Inf` in `p.grad` or in pre/post parameter values | Exploding gradients, division by zero, unstable log/sqrt, or raw AMP scale before unscaling. |
-| `gradient_without_update` | `requires_grad=True`, `‖∇‖₂ > 0`, and `torch.equal(before, after)` | Parameter missing from optimizer, `lr == 0.0`, `GradScaler` skipped step on overflow, or fp16/bf16 underflow. |
+| `gradient_without_update` | `requires_grad=True`, a finite nonzero gradient and unchanged finite values (`torch.equal(before, after)`) | Parameter missing from optimizer, `lr == 0.0`, `GradScaler` skipped step on overflow, or fp16/bf16 underflow. |
 | `frozen_parameter_changed` | `requires_grad=False` and tensor values changed | In-place custom weight decay, EMA/momentum hook writing into frozen backbone tensors. |
 | `unmanaged_parameter_changed` | `optimizer_memberships == 0` and tensor values changed | External hook, second optimizer, or manual `with torch.no_grad():` mutation outside `optimizer`. |
 | `foreign_optimizer_entries` | Top-level integer count (`> 0` fails `--strict`) | Optimizer holds tensors not registered on `model` (e.g. orphaned parameters after replacing a submodule). |
 
-> **Note on BatchNorm buffers**: `running_mean`, `running_var`, and `num_batches_tracked` legitimately update during `forward()` even when parameters are frozen. GradWitness reports their `finite`, `changed`, and `max_abs_delta` fields in `batchnorm_buffers` for human inspection without treating them as failure flags.
+> **Note on BatchNorm buffers**: `running_mean`, `running_var`, and `num_batches_tracked` legitimately update during `forward()` in training mode even when parameters are frozen. GradWitness reports their `finite`, `changed`, and `max_abs_delta` fields in `batchnorm_buffers` for human inspection without treating them as failure flags.
 
 ## CLI & JSON Schema
+
+The installed command shows this synopsis with `gradwitness --help`. From source, use `python gradwitness.py --help`.
 
 ```text
 usage: gradwitness [-h] (--demo {clean,missing-layer} | --inspect JSON_FILE)
@@ -219,7 +226,7 @@ usage: gradwitness [-h] (--demo {clean,missing-layer} | --inspect JSON_FILE)
                    [--expect-update GLOB] [--expect-static GLOB]
 ```
 
-- **Default output (`--format json`)**: Emits strict RFC-compliant JSON (`allow_nan=False`, `schema_version: 1`) suitable for programmatic checks. See [`examples/clean.json`](examples/clean.json) and [`examples/missing-layer.json`](examples/missing-layer.json) for complete reference payloads.
+- **Default output (`--format json`)**: Emits strict JSON (`allow_nan=False`). The report has `schema_version: 1` and sits inside `report` when expectations are enabled. See [`examples/clean.json`](examples/clean.json) and [`examples/missing-layer.json`](examples/missing-layer.json) for complete reference payloads.
 - **Table output (`--pretty` / `-f table`)**: Renders an aligned Unicode box-drawing summary (automatically falling back to ASCII borders on non-UTF-8 pipes and honoring `NO_COLOR`). Combine with `--only-flagged` on hundred-layer models to isolate problem tensors immediately.
 - **Exit codes**: Unmet movement expectations return `1`. With `--strict`, the command also returns `1` whenever `flag_counts` is non-empty or `foreign_optimizer_entries > 0`.
 
