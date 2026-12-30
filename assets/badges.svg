@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="622" height="22" viewBox="0 0 622 22" xml:lang="en" role="img" aria-labelledby="title">
-<title id="title">GradWitness · Python 3.10+ · Runtime torch ≥2.5 · Version 0.1.1 · Ruff 0.17.8 · License 0BSD</title>
-<rect x="0" y="0" width="111" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="59" y="0" width="52" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="59" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="29.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Python</text>
-<text x="85.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">3.10+</text>
-<rect x="119" y="0" width="149" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="185" y="0" width="83" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="185" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="152.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Runtime</text>
-<text x="226.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">torch ≥2.5</text>
-<rect x="276" y="0" width="115" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="342" y="0" width="49" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="342" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="309.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Version</text>
-<text x="366.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.1.1</text>
-<rect x="399" y="0" width="97" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="440" y="0" width="56" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="440" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="419.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Ruff</text>
-<text x="468.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.17.8</text>
-<rect x="504" y="0" width="118" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="570" y="0" width="52" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="570" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="537.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">License</text>
-<text x="596.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0BSD</text>
+<svg xml:lang="en" xmlns="http://www.w3.org/2000/svg" width="675" height="22" viewBox="0 0 675 22" role="img" aria-labelledby="title desc">
+<title id="title">Python 3.10+  ·  Runtime torch ≥2.5  ·  Version 0.1.1  ·  Ruff 0.17.8  ·  License 0BSD</title>
+<desc id="desc">Python 3.10+  ·  Runtime torch ≥2.5  ·  Version 0.1.1  ·  Ruff 0.17.8  ·  License 0BSD</desc>
+<defs>
+</defs>
+<g xml:space="preserve">
+<rect x="0" y="0" width="675" height="22" rx="6" fill="#201331"/>
+<text x="6" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Python</text>
+<text x="108" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">3.10+</text>
+<line x1="120" y1="4" x2="120" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="132" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Runtime</text>
+<text x="291" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">torch ≥2.5</text>
+<line x1="303" y1="4" x2="303" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="315" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Version</text>
+<text x="425" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.1.1</text>
+<line x1="437" y1="4" x2="437" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="449" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Ruff</text>
+<text x="543" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.17.8</text>
+<line x1="555" y1="4" x2="555" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="567" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">License</text>
+<text x="669" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0BSD</text>
+</g>
 </svg>

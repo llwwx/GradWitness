@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="582" height="22" viewBox="0 0 582 22" xml:lang="zh-CN" role="img" aria-labelledby="title">
-<title id="title">GradWitness · Python 3.10+ · 运行依赖 torch ≥2.5 · 版本 0.1.1 · Ruff 0.17.8 · 许可 0BSD</title>
-<rect x="0" y="0" width="111" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="59" y="0" width="52" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="59" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="29.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Python</text>
-<text x="85.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">3.10+</text>
-<rect x="119" y="0" width="153" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="189" y="0" width="83" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="189" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="154.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">运行依赖</text>
-<text x="230.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">torch ≥2.5</text>
-<rect x="280" y="0" width="93" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="324" y="0" width="49" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="324" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="302.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">版本</text>
-<text x="348.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.1.1</text>
-<rect x="381" y="0" width="97" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="422" y="0" width="56" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="422" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="401.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Ruff</text>
-<text x="450.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.17.8</text>
-<rect x="486" y="0" width="96" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="530" y="0" width="52" height="22" rx="5" fill="#bcb1ff" stroke="none"/>
-<rect x="530" y="0" width="5" height="22" rx="0" fill="#bcb1ff" stroke="none"/>
-<text x="508.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">许可</text>
-<text x="556.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0BSD</text>
+<svg xml:lang="zh-CN" xmlns="http://www.w3.org/2000/svg" width="614" height="22" viewBox="0 0 614 22" role="img" aria-labelledby="title desc">
+<title id="title">Python 3.10+  ·  运行依赖 torch ≥2.5  ·  版本 0.1.1  ·  Ruff 0.17.8  ·  许可 0BSD</title>
+<desc id="desc">Python 3.10+  ·  运行依赖 torch ≥2.5  ·  版本 0.1.1  ·  Ruff 0.17.8  ·  许可 0BSD</desc>
+<defs>
+</defs>
+<g xml:space="preserve">
+<rect x="0" y="0" width="614" height="22" rx="6" fill="#201331"/>
+<text x="6" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Python</text>
+<text x="108" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">3.10+</text>
+<line x1="120" y1="4" x2="120" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="132" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">运行依赖</text>
+<text x="290" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">torch ≥2.5</text>
+<line x1="302" y1="4" x2="302" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="314" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">版本</text>
+<text x="394" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.1.1</text>
+<line x1="406" y1="4" x2="406" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="418" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">Ruff</text>
+<text x="512" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0.17.8</text>
+<line x1="524" y1="4" x2="524" y2="18" stroke="#d4ff68" stroke-width="1" opacity="0.38"/>
+<text x="536" y="16" font-size="13" fill="#e5d7f7" font-weight="500" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" text-anchor="start">许可</text>
+<text x="608" y="16" font-size="14" fill="#d4ff68" font-weight="700" font-family="Consolas,'SFMono-Regular','Liberation Mono','Microsoft YaHei','Noto Sans CJK SC',monospace" text-anchor="end">0BSD</text>
+</g>
 </svg>

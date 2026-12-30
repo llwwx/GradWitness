@@ -1,18 +1,16 @@
+<h1 align="center">GradWitness</h1>
+
+<p align="center"><strong>Follow a gradient through one optimizer step and check what actually changed.</strong></p>
+
 <div align="center">
-
-<img src="assets/banner.svg" width="960" alt="GradWitness · Track gradients through one optimizer step.">
-
-**Check that PyTorch changed the parameters you meant to train.**
-
-<img src="assets/badges.svg" height="22" alt="GradWitness 0.1.1 · Python · torch ≥2.5 · Ruff">
 
 **English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) · [License](LICENSE)
 
-[Why GradWitness?](#why-gradwitness) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
-
 </div>
 
-**One minute from a checkout** · Did fine-tuning move the head while keeping BatchNorm statistics fixed? Inspect a saved step with Python 3.10+ and no PyTorch. The last three lines show the result.
+<p align="center"><img src="assets/banner.svg" alt="All five gradients are nonzero. Two parameters are absent from SGD and never update." width="960"></p>
+
+**One minute from a checkout** · Did the head update while BatchNorm statistics stayed fixed? Inspect the saved step with Python 3.10+ and no PyTorch. Read the last three lines.
 
 ```bash
 python gradwitness.py --inspect examples/clean.json --expect-update "2.*" --expect-static "1.running_*" --pretty --color never
@@ -26,6 +24,10 @@ Step expectations [FAILED]  checked=4  violations=2
 
 Exit `1` is expected. The normal parameter checks pass, yet both running statistics moved in this single step.
 
+<p align="center"><img src="assets/badges.svg" width="675" alt="GradWitness 0.1.1 · Python · torch ≥2.5 · Ruff"></p>
+
+[Why GradWitness?](#why-gradwitness) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
+
 ## Why GradWitness?
 
 A PyTorch training loop can look completely healthy—loss decreases smoothly, `loss.backward()` populates `.grad` tensors, and zero exceptions are raised—while critical parameters never move:
@@ -38,7 +40,7 @@ A PyTorch training loop can look completely healthy—loss decreases smoothly, `
 **GradWitness** witnesses **one real optimization step** inside your existing loop. It records optimizer membership, pre-step gradient norms, parameter change detection and promoted-precision deltas, tied-weight aliases, and `BatchNorm` buffer updates—**without running an extra forward or backward pass**.
 
 <p align="center">
-  <img src="assets/concept.svg" width="960" alt="A nonzero gradient can coexist with a frozen value">
+  <img src="assets/concept.svg" width="960" alt="Two parameters update as expected, but running mean and variance violate the freeze policy.">
 </p>
 
 ## Quick start
@@ -62,7 +64,7 @@ Active flags: gradient_without_update=2, missing_optimizer=2
 `2.weight` and `2.bias` have nonzero gradients but no optimizer membership or parameter movement. Strict mode returns `1` as expected: the gate intercepted a known failure.
 
 <p align="center">
-  <img src="assets/demo.svg" width="960" alt="Step audit · saved reports">
+  <img src="assets/demo.svg" width="960" alt="Three excerpts distinguish missing optimizer membership, a clean audit and a failed freeze policy.">
 </p>
 
 The figure uses the installed command. For source-only inspection, replace `gradwitness` with `python gradwitness.py`.

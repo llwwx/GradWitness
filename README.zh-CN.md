@@ -1,18 +1,16 @@
+<h1 align="center">GradWitness</h1>
+
+<p align="center"><strong>跟踪一次优化器更新，核对有梯度的参数是否真的变化。</strong></p>
+
 <div align="center">
-
-<img src="assets/banner.zh-CN.svg" width="960" alt="GradWitness · 追踪一次优化步骤中的梯度与参数变化。">
-
-**核实 PyTorch 实际更新了哪些计划训练的参数。**
-
-<img src="assets/badges.zh-CN.svg" height="22" alt="GradWitness 0.1.1 · Python · torch ≥2.5 · Ruff">
 
 [English](README.md) · **简体中文** · [CI](https://github.com/llwwx/GradWitness/actions/workflows/ci.yml) · [许可](LICENSE)
 
-[为什么需要 GradWitness？](#为什么需要-gradwitness) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
-
 </div>
 
-**一分钟验证冻结策略** · 微调时，训练头有没有更新，BatchNorm 统计量有没有保持不变？在仓库根目录用 Python 3.10+ 检查已存报告，无需安装 PyTorch。以下是输出末三行。
+<p align="center"><img src="assets/banner.zh-CN.svg" alt="五个参数的梯度都非零，其中两个没有加入 SGD，数值也未更新。" width="960"></p>
+
+**一分钟验证冻结策略** · 训练头更新时，BatchNorm 统计量是否保持不变？在仓库根目录用 Python 3.10+ 检查已存报告，无需安装 PyTorch。以下是输出末三行。
 
 ```bash
 python gradwitness.py --inspect examples/clean.json --expect-update "2.*" --expect-static "1.running_*" --pretty --color never
@@ -26,6 +24,10 @@ Step expectations [FAILED]  checked=4  violations=2
 
 预期退出 `1`。常规参数检查通过，但这一步中两项运行统计量都发生了变化。
 
+<p align="center"><img src="assets/badges.zh-CN.svg" width="614" alt="GradWitness 0.1.1 · Python · torch ≥2.5 · Ruff"></p>
+
+[为什么需要 GradWitness？](#为什么需要-gradwitness) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
+
 ## 为什么需要 GradWitness？
 
 在 PyTorch 训练中，即使损失下降、`loss.backward()` 写入了 `.grad` 且整个过程没有报错，关键参数仍可能原地不动。
@@ -38,7 +40,7 @@ Step expectations [FAILED]  checked=4  violations=2
 **GradWitness** 作为无侵入的“单步目击者”，直接挂载在你原有的**真实单步训练**上，一次性核验优化器成员关系、step 前梯度范数、参数是否实际变化及提升精度后的变化量、权重共享（Tied Weights）别名合并以及 `BatchNorm` 统计缓存变化——**无需额外执行一次前向或反向传播**。
 
 <p align="center">
-  <img src="assets/concept.zh-CN.svg" width="960" alt="梯度非零，参数值却可能原地不动">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="两个头部参数按预期更新，但运行均值与方差违反冻结约束。">
 </p>
 
 ## 快速上手
@@ -62,7 +64,7 @@ Active flags: gradient_without_update=2, missing_optimizer=2
 `2.weight` 和 `2.bias` 有非零梯度却不属于优化器，也没有更新。严格模式预期退出码 `1`，说明诊断门禁成功拦截故障。
 
 <p align="center">
-  <img src="assets/demo.zh-CN.svg" width="960" alt="单步审计 · 读取已保存的报告">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="三段输出区分优化器遗漏、常规检查通过和冻结策略失败。">
 </p>
 
 图中使用安装后的命令。仅从源码查看报告时，可将 `gradwitness` 换为 `python gradwitness.py`。
